@@ -1,0 +1,114 @@
+export type Json = string | number | boolean | null | { [key: string]: Json } | Json[];
+
+export interface Database {
+  public: {
+    Tables: {
+      klubi: {
+        Row: {
+          id: string;
+          ime: string;
+          email: string | null;
+          telefon: string | null;
+          naslov: string | null;
+          posta: string | null;
+          davcna_stevilka: string | null;
+          iban: string | null;
+          banka: string | null;
+          bic: string | null;
+          created_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["klubi"]["Row"], "id" | "created_at">;
+        Update: Partial<Database["public"]["Tables"]["klubi"]["Insert"]>;
+      };
+      profili: {
+        Row: {
+          id: string;
+          klub_id: string | null;
+          ime: string | null;
+          priimek: string | null;
+          telefon: string | null;
+          vloga: string;
+          created_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["profili"]["Row"], "created_at">;
+        Update: Partial<Database["public"]["Tables"]["profili"]["Insert"]>;
+      };
+      sekcije: {
+        Row: {
+          id: string;
+          klub_id: string;
+          ime: string;
+          trener: string | null;
+          termin: string | null;
+          created_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["sekcije"]["Row"], "id" | "created_at">;
+        Update: Partial<Database["public"]["Tables"]["sekcije"]["Insert"]>;
+      };
+      tipi_clanarin: {
+        Row: {
+          id: string;
+          klub_id: string;
+          ime: string;
+          cena: number;
+          obdobje: "mesecno" | "letno" | "polletno";
+          opis: string | null;
+          created_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["tipi_clanarin"]["Row"], "id" | "created_at">;
+        Update: Partial<Database["public"]["Tables"]["tipi_clanarin"]["Insert"]>;
+      };
+      clani: {
+        Row: {
+          id: string;
+          klub_id: string;
+          sekcija_id: string | null;
+          tip_clanarine_id: string | null;
+          ime: string;
+          priimek: string;
+          email: string | null;
+          telefon: string | null;
+          datum_rojstva: string | null;
+          status: "aktiven" | "neaktiven" | "v_mirovanju";
+          datum_vpisa: string;
+          created_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["clani"]["Row"], "id" | "created_at">;
+        Update: Partial<Database["public"]["Tables"]["clani"]["Insert"]>;
+      };
+      placila: {
+        Row: {
+          id: string;
+          clan_id: string;
+          klub_id: string;
+          znesek: number;
+          namen: string | null;
+          sklic: string | null;
+          datum_placila: string | null;
+          datum_zapadlosti: string | null;
+          status: "placano" | "neplacano" | "delno" | "zapadlo";
+          created_at: string;
+        };
+        Insert: Omit<Database["public"]["Tables"]["placila"]["Row"], "id" | "created_at">;
+        Update: Partial<Database["public"]["Tables"]["placila"]["Insert"]>;
+      };
+    };
+  };
+}
+
+// Convenience types
+export type Klub = Database["public"]["Tables"]["klubi"]["Row"];
+export type Profil = Database["public"]["Tables"]["profili"]["Row"];
+export type Sekcija = Database["public"]["Tables"]["sekcije"]["Row"];
+export type TipClanarine = Database["public"]["Tables"]["tipi_clanarin"]["Row"];
+export type Clan = Database["public"]["Tables"]["clani"]["Row"];
+export type Placilo = Database["public"]["Tables"]["placila"]["Row"];
+
+export type ClanZJoini = Clan & {
+  sekcije: Pick<Sekcija, "ime"> | null;
+  tipi_clanarin: Pick<TipClanarine, "ime" | "cena"> | null;
+};
+
+export type PlaciloZJoini = Placilo & {
+  clani: Pick<Clan, "ime" | "priimek"> | null;
+};
