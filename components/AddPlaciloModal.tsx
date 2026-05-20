@@ -1,0 +1,198 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Plus, CreditCard } from "lucide-react";
+import Modal from "./Modal";
+
+interface Clan { id: string; ime: string; priimek: string; tip_clanarine_id: string | null; }
+interface Tip { id: string; ime: string; cena: number; }
+
+interface Props {
+  klubId: string;
+  clani: Clan[];
+  tipi: Tip[];
+}
+
+const empty = {
+  clan_id: "",
+  znesek: "",
+  namen: "",
+  sklic: "",
+  datum_zapadlosti: "",
+  datum_placila: "",
+  status: "neplacano",
+};
+
+export default function AddPlaciloModal({ klubId, clani, tipi }: Props) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(empty);
+  const [loading, setLoading] = useState(false);
+  const [napaka, setNapaka] = useState("");
+
+  const set = (k: keyof typeof empty) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // Ko izberem člana, predlagaj znesek iz njegovega tipa članarine
+  const onClanChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const id = e.target.value;
+    const clan = clani.find((c) => c.id === id);
+    const tip = clan?.tip_clanarine_id ? tipi.find((t) => t.id === clan.tip_clanarine_id) : null;
+    setForm((f) => ({
+      ...f,
+      clan_id: id,
+      znesek: tip ? String(tip.cena) : f.znesek,
+      namen: tip && !f.namen ? `Članarina: ${tip.ime}` : f.namen,
+    }));
+  };
+
+  const close = () => {
+    setOpen(false);
+    setNapaka("");
+    setForm(empty);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNapaka("");
+
+    const cenaNum = parseFloat(form.znesek.replace(",", "."));
+    if (isNaN(cenaNum) || cenaNum <= 0) {
+      setNapaka("Vnesite veljaven znesek.");
+      return;
+    }
+
+    setLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.from("placila").insert({
+      klub_id: klubId,
+      clan_id: form.clan_id,
+      znesek: cenaNum,
+      namen: form.namen || null,
+      sklic: form.sklic || null,
+      datum_zapadlosti: form.datum_zapadlosti || null,
+      datum_placila: form.status === "placano" ? (form.datum_placila || new Date().toISOString().slice(0, 10)) : (form.datum_placila || null),
+      status: form.status,
+    });
+
+    setLoading(false);
+    if (error) {
+      setNapaka("Napaka: " + error.message);
+      return;
+    }
+    close();
+    router.refresh();
+  };
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="btn-primary" disabled={clani.length === 0}>
+        <Plus className="w-5 h-5" />
+        Novo plačilo
+      </button>
+
+      <Modal
+        open={open}
+        onClose={close}
+        title="Novo plačilo"
+        description="Vnesite plačilo članarine ali drugega zneska."
+        size="lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-base font-semibold mb-2">Član *</label>
+            <select required className="input" value={form.clan_id} onChange={onClanChange}>
+              <option value="">— izberi člana —</option>
+              {clani.map((c) => (
+                <option key={c.id} value={c.id}>{c.priimek} {c.ime}</option>
+              ))}
+            </select>
+            {clani.length === 0 && (
+              <div className="text-sm text-navy-500 dark:text-dc-200 mt-1">
+                Najprej dodajte vsaj enega člana.
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-base font-semibold mb-2">Znesek (€) *</label>
+              <input
+                required
+                type="number"
+                step="0.01"
+                min="0.01"
+                className="input"
+                value={form.znesek}
+                onChange={set("znesek")}
+                placeholder="30.00"
+              />
+            </div>
+            <div>
+              <label className="block text-base font-semibold mb-2">Status *</label>
+              <select className="input" value={form.status} onChange={set("status")}>
+                <option value="neplacano">Neplačano</option>
+                <option value="placano">Plačano</option>
+                <option value="delno">Delno plačano</option>
+                <option value="zapadlo">Zapadlo</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-base font-semibold mb-2">Namen</label>
+            <input
+              className="input"
+              value={form.namen}
+              onChange={set("namen")}
+              placeholder="npr. Članarina marec 2026"
+            />
+          </div>
+
+          <div>
+            <label className="block text-base font-semibold mb-2">Sklic</label>
+            <input
+              className="input font-mono"
+              value={form.sklic}
+              onChange={set("sklic")}
+              placeholder="npr. SI00 2026-03"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-base font-semibold mb-2">Datum zapadlosti</label>
+              <input type="date" className="input" value={form.datum_zapadlosti} onChange={set("datum_zapadlosti")} />
+            </div>
+            <div>
+              <label className="block text-base font-semibold mb-2">Datum plačila</label>
+              <input
+                type="date"
+                className="input"
+                value={form.datum_placila}
+                onChange={set("datum_placila")}
+                disabled={form.status === "neplacano" || form.status === "zapadlo"}
+              />
+            </div>
+          </div>
+
+          {napaka && (
+            <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl p-4 text-base text-rose-700 dark:text-rose-300">
+              {napaka}
+            </div>
+          )}
+
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2 border-t border-navy-100 dark:border-dc-900">
+            <button type="button" onClick={close} className="btn-secondary">Prekliči</button>
+            <button type="submit" disabled={loading} className="btn-primary">
+              {loading ? "Shranjujem…" : (<><CreditCard className="w-5 h-5" />Shrani plačilo</>)}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </>
+  );
+}
