@@ -33,23 +33,29 @@ export default function Modal({ open, onClose, title, description, children, siz
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4
+                 bg-dc-950/70 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
     >
       <div
         className={`card w-full ${maxW} max-h-[90vh] overflow-y-auto my-8`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10 rounded-t-2xl">
+        <div className="flex items-start justify-between gap-4 px-6 py-5
+                        border-b border-navy-100 dark:border-dc-900
+                        sticky top-0 z-10 rounded-t-2xl
+                        bg-white dark:bg-dc-500">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">{title}</h2>
+            <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50">{title}</h2>
             {description && (
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+              <p className="text-sm text-navy-500 dark:text-dc-100 mt-1">{description}</p>
             )}
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0"
+            className="p-2 rounded-lg transition shrink-0
+                       hover:bg-navy-100 text-navy-500
+                       dark:hover:bg-dc-400 dark:text-dc-100"
             aria-label="Zapri"
           >
             <X className="w-5 h-5" />

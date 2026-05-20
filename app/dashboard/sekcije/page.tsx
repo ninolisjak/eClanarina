@@ -33,8 +33,8 @@ export default async function SekcijePage() {
       {sekcije.length === 0 ? (
         <div className="card p-12 text-center">
           <div className="text-5xl mb-4">🏟️</div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Še ni sekcij</h2>
-          <p className="text-base text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">
+          <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50 mb-2">Še ni sekcij</h2>
+          <p className="text-base text-navy-500 dark:text-dc-200 mb-6 max-w-md mx-auto">
             Sekcije so skupine ali selekcije vašega kluba (npr. U13, U15, Veterani).
             Ustvarite jih in nato vanje razporedite člane.
           </p>
@@ -50,32 +50,37 @@ export default async function SekcijePage() {
               <Link
                 key={s.id}
                 href={`/dashboard/sekcije/${s.id}`}
-                className="card p-6 hover:border-brand-300 dark:hover:border-brand-500 transition block"
+                className="card p-6 hover:border-brand-400 dark:hover:border-brand-500 transition block"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                    <div className="p-2.5 rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
                       <Layers className="w-5 h-5" />
                     </div>
-                    <div className="text-xl font-bold text-slate-900 dark:text-white">{s.ime}</div>
+                    <div className="text-xl font-bold text-navy-900 dark:text-dc-50">{s.ime}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="badge badge-info">{steviloClanov}</span>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                    <ChevronRight className="w-4 h-4 text-navy-300 dark:text-dc-200" />
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3 text-base text-slate-700 dark:text-slate-300">
-                    <UserCog className="w-5 h-5 text-slate-400" />
-                    <span>{s.trener ? <>Trener: <strong>{s.trener}</strong></> : <span className="text-slate-400">Trener ni določen</span>}</span>
+                  <div className="flex items-center gap-3 text-base text-navy-700 dark:text-dc-100">
+                    <UserCog className="w-5 h-5 text-navy-300 dark:text-dc-200 shrink-0" />
+                    <span>
+                      {s.trener
+                        ? <>Trener: <strong>{s.trener}</strong></>
+                        : <span className="text-navy-400 dark:text-dc-200">Trener ni določen</span>
+                      }
+                    </span>
                   </div>
-                  <div className="flex items-center gap-3 text-base text-slate-700 dark:text-slate-300">
-                    <Clock className="w-5 h-5 text-slate-400" />
-                    <span>{s.termin || <span className="text-slate-400">Termin ni določen</span>}</span>
+                  <div className="flex items-center gap-3 text-base text-navy-700 dark:text-dc-100">
+                    <Clock className="w-5 h-5 text-navy-300 dark:text-dc-200 shrink-0" />
+                    <span>{s.termin || <span className="text-navy-400 dark:text-dc-200">Termin ni določen</span>}</span>
                   </div>
-                  <div className="flex items-center gap-3 text-base text-slate-700 dark:text-slate-300">
-                    <Users className="w-5 h-5 text-slate-400" />
+                  <div className="flex items-center gap-3 text-base text-navy-700 dark:text-dc-100">
+                    <Users className="w-5 h-5 text-navy-300 dark:text-dc-200 shrink-0" />
                     <span>{steviloClanov} {steviloClanov === 1 ? "član" : "članov"}</span>
                   </div>
                 </div>
