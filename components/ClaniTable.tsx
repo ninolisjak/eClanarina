@@ -57,14 +57,13 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
   return (
     <>
       {selected.size > 0 && (
-        <div className="flex items-center gap-4 px-5 py-3 mb-2 bg-brand-50 dark:bg-brand-500/10 border border-brand-200 dark:border-brand-500/30 rounded-xl">
+        <div className="flex items-center gap-4 px-5 py-3 mb-2
+                        bg-brand-50 border border-brand-200 rounded-xl
+                        dark:bg-brand-500/10 dark:border-brand-500/30">
           <span className="text-base font-semibold text-brand-700 dark:text-brand-300">
             {selected.size} {selected.size === 1 ? "član izbran" : "članov izbranih"}
           </span>
-          <button
-            onClick={() => setBulkOpen(true)}
-            className="btn-primary py-1.5 px-4 text-sm"
-          >
+          <button onClick={() => setBulkOpen(true)} className="btn-primary py-1.5 px-4 text-sm">
             <Users className="w-4 h-4" />
             Skupinsko urejanje
           </button>
@@ -80,7 +79,7 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-slate-50 dark:bg-slate-900/50">
+            <thead className="bg-navy-50 dark:bg-dc-700">
               <tr>
                 <th className="table-th w-10">
                   <input
@@ -88,7 +87,7 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
                     checked={allChecked}
                     ref={(el) => { if (el) el.indeterminate = someChecked; }}
                     onChange={toggleAll}
-                    className="w-4 h-4 rounded accent-brand-600 cursor-pointer"
+                    className="w-4 h-4 rounded accent-brand-500 cursor-pointer"
                   />
                 </th>
                 <th className="table-th">Ime in priimek</th>
@@ -104,7 +103,12 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
               {seznam.map((m) => (
                 <tr
                   key={m.id}
-                  className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 transition cursor-pointer ${selected.has(m.id) ? "bg-brand-50/50 dark:bg-brand-500/5" : ""}`}
+                  className={`transition cursor-pointer
+                    hover:bg-navy-50 dark:hover:bg-dc-400/40
+                    ${selected.has(m.id)
+                      ? "bg-brand-50 dark:bg-brand-500/10"
+                      : ""
+                    }`}
                   onClick={() => toggleOne(m.id)}
                 >
                   <td className="table-td" onClick={(e) => e.stopPropagation()}>
@@ -112,29 +116,35 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
                       type="checkbox"
                       checked={selected.has(m.id)}
                       onChange={() => toggleOne(m.id)}
-                      className="w-4 h-4 rounded accent-brand-600 cursor-pointer"
+                      className="w-4 h-4 rounded accent-brand-500 cursor-pointer"
                     />
                   </td>
                   <td className="table-td">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 grid place-items-center text-base font-semibold dark:bg-slate-800 dark:text-slate-200">
+                      <div className="w-10 h-10 rounded-full grid place-items-center text-base font-semibold
+                                      bg-navy-100 text-navy-700
+                                      dark:bg-dc-400 dark:text-dc-50">
                         {m.ime[0]}{m.priimek[0]}
                       </div>
-                      <div className="font-semibold text-slate-900 dark:text-white">{m.ime} {m.priimek}</div>
+                      <div className="font-semibold text-navy-900 dark:text-dc-50">
+                        {m.ime} {m.priimek}
+                      </div>
                     </div>
                   </td>
                   <td className="table-td">
-                    <div>{m.email ?? "—"}</div>
-                    <div className="text-sm text-slate-500 dark:text-slate-400">{m.telefon ?? ""}</div>
+                    <div className="text-navy-800 dark:text-dc-50">{m.email ?? "—"}</div>
+                    <div className="text-sm text-navy-400 dark:text-dc-200">{m.telefon ?? ""}</div>
                   </td>
-                  <td className="table-td">{m.sekcije?.ime ?? "—"}</td>
-                  <td className="table-td text-slate-600 dark:text-slate-400">{m.tipi_clanarin?.ime ?? "—"}</td>
+                  <td className="table-td text-navy-700 dark:text-dc-100">{m.sekcije?.ime ?? "—"}</td>
+                  <td className="table-td text-navy-500 dark:text-dc-200">{m.tipi_clanarin?.ime ?? "—"}</td>
                   <td className="table-td"><StatusBadge status={m.status} /></td>
-                  <td className="table-td text-slate-600 dark:text-slate-400">{formatDate(m.datum_vpisa)}</td>
+                  <td className="table-td text-navy-500 dark:text-dc-200">{formatDate(m.datum_vpisa)}</td>
                   <td className="table-td" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => setEditClan(m)}
-                      className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-500 hover:text-brand-600 dark:hover:text-brand-400"
+                      className="p-2 rounded-lg transition
+                                 text-navy-400 hover:text-brand-600 hover:bg-navy-100
+                                 dark:text-dc-200 dark:hover:text-brand-400 dark:hover:bg-dc-400"
                       title="Uredi"
                     >
                       <Pencil className="w-4 h-4" />

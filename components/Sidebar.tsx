@@ -15,34 +15,39 @@ import {
 } from "lucide-react";
 
 const nav = [
-  { href: "/dashboard", label: "Domov", icon: Home },
-  { href: "/dashboard/clani", label: "Člani", icon: Users },
-  { href: "/dashboard/placila", label: "Plačila", icon: CreditCard },
-  { href: "/dashboard/sporocila", label: "Sporočila", icon: MessageSquare },
-  { href: "/dashboard/sekcije", label: "Sekcije", icon: Layers },
-  { href: "/dashboard/nastavitve", label: "Nastavitve", icon: Settings },
+  { href: "/dashboard",            label: "Domov",     icon: Home },
+  { href: "/dashboard/clani",      label: "Člani",     icon: Users },
+  { href: "/dashboard/placila",    label: "Plačila",   icon: CreditCard },
+  { href: "/dashboard/sporocila",  label: "Sporočila", icon: MessageSquare },
+  { href: "/dashboard/sekcije",    label: "Sekcije",   icon: Layers },
+  { href: "/dashboard/nastavitve", label: "Nastavitve",icon: Settings },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden lg:flex flex-col w-72 shrink-0 bg-white border-r border-slate-200 h-screen sticky top-0 dark:bg-slate-900 dark:border-slate-800">
+    <aside className="hidden lg:flex flex-col w-72 shrink-0 h-screen sticky top-0
+                      bg-white border-r border-navy-100
+                      dark:bg-dc-700 dark:border-dc-900">
       <Link
         href="/dashboard"
-        className="flex items-center gap-3 px-6 py-5 border-b border-slate-200 dark:border-slate-800"
+        className="flex items-center gap-3 px-6 py-5
+                   border-b border-navy-100 dark:border-dc-900"
       >
-        <Image
-          src="/logo.png"
-          alt="eClanarina"
-          width={48}
-          height={48}
-          priority
-          className="rounded-xl"
-        />
+        <div className="w-14 h-14 rounded-xl bg-navy-900 dark:bg-dc-900 shrink-0 overflow-hidden flex items-center justify-center">
+          <Image
+            src="/logo.png"
+            alt="eClanarina"
+            width={120}
+            height={120}
+            priority
+            style={{ width: "90px", height: "90px", display: "block" }}
+          />
+        </div>
         <div>
-          <div className="text-xl font-bold text-slate-900 dark:text-white">eClanarina</div>
-          <div className="text-sm text-slate-500 dark:text-slate-400">Vaš klub na enem mestu</div>
+          <div className="text-lg font-bold text-navy-900 dark:text-dc-50">eClanarina</div>
+          <div className="text-xs text-navy-400 dark:text-dc-200">Vaš klub na enem mestu</div>
         </div>
       </Link>
 
@@ -60,23 +65,32 @@ export default function Sidebar() {
               className={clsx(
                 "flex items-center gap-4 px-4 py-3.5 rounded-xl text-lg font-medium transition",
                 active
-                  ? "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
-                  : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  ? "bg-brand-500/10 text-brand-600 dark:bg-brand-500/20 dark:text-dc-50"
+                  : "text-navy-700 hover:bg-navy-50 dark:text-dc-100 dark:hover:bg-dc-500"
               )}
             >
-              <Icon className={clsx("w-6 h-6", active ? "text-brand-600 dark:text-brand-400" : "text-slate-400")} />
+              <Icon
+                className={clsx(
+                  "w-6 h-6",
+                  active
+                    ? "text-brand-500 dark:text-brand-400"
+                    : "text-navy-400 dark:text-dc-200"
+                )}
+              />
               {item.label}
             </Link>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+      <div className="p-4 border-t border-navy-100 dark:border-dc-900">
         <a
           href="#pomoc"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium
+                     text-navy-600 hover:bg-navy-50
+                     dark:text-dc-100 dark:hover:bg-dc-500 transition"
         >
-          <HelpCircle className="w-5 h-5 text-slate-400" />
+          <HelpCircle className="w-5 h-5 text-navy-400 dark:text-dc-200" />
           Potrebujem pomoč
         </a>
       </div>

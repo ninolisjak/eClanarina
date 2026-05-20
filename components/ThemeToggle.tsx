@@ -24,7 +24,9 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Vklopi svetli način" : "Vklopi temni način"}
       title={dark ? "Svetli način" : "Temni način"}
-      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-base font-medium text-slate-700 dark:border-slate-700 dark:hover:bg-slate-800 dark:text-slate-200 transition"
+      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-base font-medium transition
+                 border border-navy-200 text-navy-700 hover:bg-navy-100
+                 dark:border-dc-900 dark:text-dc-100 dark:hover:bg-dc-500"
     >
       {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
       <span className="hidden sm:inline">{dark ? "Svetlo" : "Temno"}</span>

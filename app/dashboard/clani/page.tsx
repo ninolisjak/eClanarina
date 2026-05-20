@@ -3,7 +3,8 @@ import { getKlubId } from "@/lib/supabase/queries";
 import PageHeader from "@/components/PageHeader";
 import AddClanModal from "@/components/AddClanModal";
 import ClaniTable from "@/components/ClaniTable";
-import { Download, Search } from "lucide-react";
+import ClaniExportButton from "@/components/ClaniExportButton";
+import { Search } from "lucide-react";
 
 export default async function ClaniPage() {
   const supabase = await createClient();
@@ -40,10 +41,7 @@ export default async function ClaniPage() {
         description="Vsi člani vašega kluba na enem mestu."
         actions={
           <>
-            <button className="btn-secondary">
-              <Download className="w-5 h-5" />
-              Izvozi v Excel
-            </button>
+            <ClaniExportButton seznam={seznam} />
             <AddClanModal klubId={klubId} sekcije={sekcije} tipi={tipi} />
           </>
         }
