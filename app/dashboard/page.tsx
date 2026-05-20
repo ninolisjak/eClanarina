@@ -1,80 +1,52 @@
+import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/components/PageHeader";
 import StatCard from "@/components/StatCard";
+import StatusBadge from "@/components/StatusBadge";
+import { formatEUR, formatDate } from "@/lib/mockData";
 import {
-  members,
-  payments,
-  formatEUR,
-  formatDate,
-  monthlyRevenue,
-} from "@/lib/mockData";
-import {
-  Users,
-  AlertTriangle,
-  TrendingUp,
-  UserPlus,
-  Send,
-  QrCode,
-  FileText,
-  CheckCircle2,
-  Clock,
-  XCircle,
-  ArrowRight,
+  Users, AlertTriangle, TrendingUp,
+  UserPlus, Send, QrCode, FileText, ArrowRight,
 } from "lucide-react";
 
-function statusBadge(status: string) {
-  switch (status) {
-    case "placano":
-      return (
-        <span className="badge badge-success">
-          <CheckCircle2 className="w-4 h-4" /> Plačano
-        </span>
-      );
-    case "neplacano":
-      return (
-        <span className="badge badge-muted">
-          <Clock className="w-4 h-4" /> Še ni plačano
-        </span>
-      );
-    case "delno":
-      return (
-        <span className="badge badge-warning">
-          <Clock className="w-4 h-4" /> Delno plačano
-        </span>
-      );
-    case "zapadlo":
-      return (
-        <span className="badge badge-danger">
-          <XCircle className="w-4 h-4" /> Zapadlo
-        </span>
-      );
-    case "aktiven":
-      return <span className="badge badge-success">Aktiven</span>;
-    case "neaktiven":
-      return <span className="badge badge-muted">Neaktiven</span>;
-    case "v_mirovanju":
-      return <span className="badge badge-warning">V mirovanju</span>;
-    default:
-      return <span className="badge badge-muted">{status}</span>;
-  }
-}
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-export default function DashboardPage() {
-  const aktivni = members.filter((m) => m.status === "aktiven").length;
-  const zapadli = payments.filter((p) => p.status === "zapadlo");
-  const dolg = members.reduce(
-    (sum, m) => sum + (m.stanje < 0 ? -m.stanje : 0),
-    0
-  );
-  const mesecniPrihodek = monthlyRevenue[monthlyRevenue.length - 1].znesek;
+  const { data: profil } = await supabase
+    .from("profili")
+    .select("ime, klub_id")
+    .eq("id", user!.id)
+    .maybeSingle();
+
+  const klubId = (profil as { klub_id: string | null; ime: string | null } | null)?.klub_id ?? "";
+  const imeUporabnika = (profil as { ime: string | null } | null)?.ime ?? "Nino";
+
+  type ClanRow = { id: string; ime: string; priimek: string; email: string | null; status: string; sekcije: { ime: string } | null };
+  type PlaciloRow = { id: string; znesek: number; namen: string | null; datum_zapadlosti: string | null; status: string; clani: { ime: string; priimek: string } | null };
+
+  const [{ data: claniRaw }, { data: placilaRaw }] = await Promise.all([
+    supabase.from("clani").select("id, ime, priimek, email, status, sekcije(ime)").eq("klub_id", klubId),
+    supabase.from("placila").select("id, znesek, namen, datum_zapadlosti, status, clani(ime, priimek)").eq("klub_id", klubId).order("created_at", { ascending: false }),
+  ]);
+
+  const clani = (claniRaw ?? []) as unknown as ClanRow[];
+  const placila = (placilaRaw ?? []) as unknown as PlaciloRow[];
+
+  const aktivni = clani.filter((m) => m.status === "aktiven").length;
+  const zapadli = placila.filter((p) => p.status === "zapadlo");
+  const dolg = zapadli.reduce((s, p) => s + Number(p.znesek), 0);
+
+  const placanaPlacila = placila.filter((p) => p.status === "placano");
+  const mesecniPrihodek = placanaPlacila.reduce((s, p) => s + Number(p.znesek), 0);
 
   return (
     <div className="max-w-6xl mx-auto">
       <PageHeader
-        title="Dober dan, Nino 👋"
+        title={`Dober dan, ${imeUporabnika} 👋`}
         description="Tukaj je hiter pregled vašega kluba. Spodaj je tisto, kar potrebuje vašo pozornost."
       />
 
-      {/* TOP PRIORITY – what needs attention now */}
+      {/* TOP PRIORITY */}
       {zapadli.length > 0 && (
         <div className="card p-6 md:p-7 mb-8 border-2 border-rose-200 dark:border-rose-500/40 bg-rose-50/60 dark:bg-rose-500/10">
           <div className="flex flex-col md:flex-row md:items-center gap-5">
@@ -98,201 +70,163 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Three big numbers – the only stats that matter */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-        <StatCard
-          label="Aktivni člani"
-          value={`${aktivni}`}
-          hint={`od ${members.length} skupaj v klubu`}
-          icon={Users}
-          accent="brand"
-        />
-        <StatCard
-          label="Prihodek ta mesec"
-          value={formatEUR(mesecniPrihodek)}
-          hint="iz plačanih članarin"
-          icon={TrendingUp}
-          accent="emerald"
-        />
-        <StatCard
-          label="Dolg članov"
-          value={formatEUR(dolg)}
-          hint={`${zapadli.length} zapadlih plačil`}
-          icon={AlertTriangle}
-          accent="rose"
-        />
-      </div>
+      {/* Empty state when no data yet */}
+      {(clani ?? []).length === 0 && (
+        <div className="card p-10 text-center mb-8">
+          <div className="text-5xl mb-4">🏟️</div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Klub je prazen</h2>
+          <p className="text-base text-slate-500 dark:text-slate-400 mb-6">
+            Začnite z dodajanjem vaših prvih članov.
+          </p>
+          <a href="/dashboard/clani" className="btn-primary inline-flex">
+            <UserPlus className="w-5 h-5" />
+            Dodaj prvega člana
+          </a>
+        </div>
+      )}
 
-      {/* Big, clear action buttons */}
+      {(clani ?? []).length > 0 && (
+        <>
+          {/* 3 KPI cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+            <StatCard label="Aktivni člani" value={`${aktivni}`}
+              hint={`od ${(clani ?? []).length} skupaj v klubu`} icon={Users} accent="brand" />
+            <StatCard label="Skupaj prejeto" value={formatEUR(mesecniPrihodek)}
+              hint="iz plačanih članarin" icon={TrendingUp} accent="emerald" />
+            <StatCard label="Dolg članov" value={formatEUR(dolg)}
+              hint={`${zapadli.length} zapadlih plačil`} icon={AlertTriangle} accent="rose" />
+          </div>
+        </>
+      )}
+
+      {/* Quick actions */}
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-          Kaj želite narediti?
-        </h2>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Kaj želite narediti?</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <button className="quick-tile">
+          <a href="/dashboard/clani" className="quick-tile">
             <div className="p-3 rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
               <UserPlus className="w-7 h-7" />
             </div>
             <div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                Dodaj novega člana
-              </div>
-              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Vpišite ime, kontakt in sekcijo
-              </div>
+              <div className="text-lg font-semibold text-slate-900 dark:text-white">Dodaj novega člana</div>
+              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">Vpišite ime, kontakt in sekcijo</div>
             </div>
-          </button>
-
-          <button className="quick-tile">
+          </a>
+          <a href="/dashboard/placila" className="quick-tile">
             <div className="p-3 rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
               <QrCode className="w-7 h-7" />
             </div>
             <div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                Ustvari UPN plačilo
-              </div>
-              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                QR koda za skeniranje v banki
-              </div>
+              <div className="text-lg font-semibold text-slate-900 dark:text-white">Ustvari UPN plačilo</div>
+              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">QR koda za skeniranje v banki</div>
             </div>
-          </button>
-
-          <button className="quick-tile">
+          </a>
+          <a href="/dashboard/sporocila" className="quick-tile">
             <div className="p-3 rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
               <Send className="w-7 h-7" />
             </div>
             <div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                Pošlji sporočilo
-              </div>
-              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Email ali SMS vsem članom
-              </div>
+              <div className="text-lg font-semibold text-slate-900 dark:text-white">Pošlji sporočilo</div>
+              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">Email ali SMS vsem članom</div>
             </div>
-          </button>
-
+          </a>
           <button className="quick-tile">
             <div className="p-3 rounded-xl bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
               <FileText className="w-7 h-7" />
             </div>
             <div>
-              <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                Izvozi seznam
-              </div>
-              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                Excel ali PDF za tiskanje
-              </div>
+              <div className="text-lg font-semibold text-slate-900 dark:text-white">Izvozi seznam</div>
+              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">Excel ali PDF za tiskanje</div>
             </div>
           </button>
         </div>
       </div>
 
-      {/* Recent payments – wide, easy to read */}
-      <div className="card overflow-hidden mb-8">
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Zadnja plačila</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Kdo je že plačal in kdo še ne
-            </p>
+      {/* Payments table */}
+      {(placila ?? []).length > 0 && (
+        <div className="card overflow-hidden mb-8">
+          <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Zadnja plačila</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Kdo je že plačal in kdo še ne</p>
+            </div>
+            <a href="/dashboard/placila" className="btn-ghost">
+              Vsa plačila <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
-          <button className="btn-ghost">
-            Vsa plačila <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-slate-50 dark:bg-slate-900/50">
-              <tr>
-                <th className="table-th">Član</th>
-                <th className="table-th">Namen</th>
-                <th className="table-th text-right">Znesek</th>
-                <th className="table-th">Rok</th>
-                <th className="table-th">Stanje</th>
-              </tr>
-            </thead>
-            <tbody>
-              {payments.slice(0, 6).map((p) => (
-                <tr
-                  key={p.id}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
-                >
-                  <td className="table-td font-semibold">{p.clanIme}</td>
-                  <td className="table-td">{p.namen}</td>
-                  <td className="table-td text-right font-semibold">
-                    {formatEUR(p.znesek)}
-                  </td>
-                  <td className="table-td">{formatDate(p.zapadlost)}</td>
-                  <td className="table-td">{statusBadge(p.status)}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-slate-50 dark:bg-slate-900/50">
+                <tr>
+                  <th className="table-th">Član</th>
+                  <th className="table-th">Namen</th>
+                  <th className="table-th text-right">Znesek</th>
+                  <th className="table-th">Rok</th>
+                  <th className="table-th">Stanje</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(placila ?? []).slice(0, 6).map((p) => (
+                  <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                    <td className="table-td font-semibold">
+                      {(p as any).clani?.ime} {(p as any).clani?.priimek}
+                    </td>
+                    <td className="table-td">{p.namen ?? "—"}</td>
+                    <td className="table-td text-right font-semibold">{formatEUR(p.znesek)}</td>
+                    <td className="table-td">{formatDate(p.datum_zapadlosti ?? "")}</td>
+                    <td className="table-td"><StatusBadge status={p.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Members – simple list */}
-      <div className="card overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Vaši člani</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              Najnovejši vpisi
-            </p>
+      {/* Members table */}
+      {(clani ?? []).length > 0 && (
+        <div className="card overflow-hidden">
+          <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Vaši člani</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Najnovejši vpisi</p>
+            </div>
+            <a href="/dashboard/clani" className="btn-ghost">
+              Vsi člani <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
-          <button className="btn-ghost">
-            Vsi člani <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-slate-50 dark:bg-slate-900/50">
-              <tr>
-                <th className="table-th">Ime in priimek</th>
-                <th className="table-th">Sekcija</th>
-                <th className="table-th">Status</th>
-                <th className="table-th text-right">Dolg</th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.slice(0, 6).map((m) => (
-                <tr
-                  key={m.id}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition"
-                >
-                  <td className="table-td">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 grid place-items-center text-base font-semibold dark:bg-slate-800 dark:text-slate-200">
-                        {m.ime[0]}
-                        {m.priimek[0]}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-slate-900 dark:text-white">
-                          {m.ime} {m.priimek}
-                        </div>
-                        <div className="text-sm text-slate-500 dark:text-slate-400">
-                          {m.email}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="table-td">{m.sekcija}</td>
-                  <td className="table-td">{statusBadge(m.status)}</td>
-                  <td
-                    className={`table-td text-right font-semibold ${
-                      m.stanje < 0
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-slate-500 dark:text-slate-400"
-                    }`}
-                  >
-                    {m.stanje === 0 ? "—" : formatEUR(m.stanje)}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-slate-50 dark:bg-slate-900/50">
+                <tr>
+                  <th className="table-th">Ime in priimek</th>
+                  <th className="table-th">Sekcija</th>
+                  <th className="table-th">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(clani ?? []).slice(0, 6).map((m) => (
+                  <tr key={m.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                    <td className="table-td">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 grid place-items-center text-base font-semibold dark:bg-slate-800 dark:text-slate-200">
+                          {m.ime[0]}{m.priimek[0]}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-slate-900 dark:text-white">{m.ime} {m.priimek}</div>
+                          <div className="text-sm text-slate-500 dark:text-slate-400">{m.email ?? "—"}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="table-td">{(m as any).sekcije?.ime ?? "—"}</td>
+                    <td className="table-td"><StatusBadge status={m.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
