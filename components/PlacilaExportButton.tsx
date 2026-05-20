@@ -1,6 +1,6 @@
 "use client";
 
-import ExcelExportButton from "./ExcelExportButton";
+import ExportButton from "./ExportButton";
 import { formatDate } from "@/lib/mockData";
 
 interface Placilo {
@@ -23,10 +23,11 @@ const statusLabel: Record<string, string> = {
 
 export default function PlacilaExportButton({ seznam }: { seznam: Placilo[] }) {
   return (
-    <ExcelExportButton
+    <ExportButton
       data={seznam}
       filename="placila"
       sheetName="Plačila"
+      title="Seznam plačil"
       columns={[
         { key: "clani",            header: "Član",             format: (_, r) => r.clani ? `${r.clani.priimek} ${r.clani.ime}` : "" },
         { key: "namen",            header: "Namen",            format: (v) => v ?? "" },

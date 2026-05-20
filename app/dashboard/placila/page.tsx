@@ -1,11 +1,13 @@
+export const dynamic = "force-dynamic";
+
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import PageHeader from "@/components/PageHeader";
-import StatusBadge from "@/components/StatusBadge";
 import AddPlaciloModal from "@/components/AddPlaciloModal";
 import PlacilaExportButton from "@/components/PlacilaExportButton";
-import { formatEUR, formatDate } from "@/lib/mockData";
-import { QrCode, Send, CheckCircle2, XCircle, Wallet, Clock } from "lucide-react";
+import PlacilaTable from "@/components/PlacilaTable";
+import { formatEUR } from "@/lib/mockData";
+import { QrCode, Send, CheckCircle2, XCircle, Wallet } from "lucide-react";
 
 export default async function PlacilaPage() {
   const supabase = await createClient();
@@ -18,8 +20,9 @@ export default async function PlacilaPage() {
   };
   type ClanRow = { id: string; ime: string; priimek: string; tip_clanarine_id: string | null };
   type TipRow  = { id: string; ime: string; cena: number };
+  type KlubRow = { ime: string; iban: string | null; naslov: string | null; posta: string | null };
 
-  const [{ data: placilaRaw }, { data: claniRaw }, { data: tipiRaw }] = await Promise.all([
+  const [{ data: placilaRaw }, { data: claniRaw }, { data: tipiRaw }, { data: klubRaw }] = await Promise.all([
     supabase
       .from("placila")
       .select("id, znesek, namen, sklic, datum_placila, datum_zapadlosti, status, clani(ime, priimek)")
@@ -34,11 +37,17 @@ export default async function PlacilaPage() {
       .from("tipi_clanarin")
       .select("id, ime, cena")
       .eq("klub_id", klubId),
+    supabase
+      .from("klubi")
+      .select("ime, iban, naslov, posta")
+      .eq("id", klubId)
+      .maybeSingle(),
   ]);
 
   const seznam = (placilaRaw ?? []) as unknown as PlaciloRow[];
   const clani  = (claniRaw  ?? []) as unknown as ClanRow[];
   const tipi   = (tipiRaw   ?? []) as unknown as TipRow[];
+  const klub   = (klubRaw   ?? { ime: "", iban: null, naslov: null, posta: null }) as KlubRow;
 
   const placana   = seznam.filter(p => p.status === "placano");
   const zapadli   = seznam.filter(p => p.status === "zapadlo");
@@ -112,22 +121,13 @@ export default async function PlacilaPage() {
                 Sistem je avtomatsko ustvaril QR kode za vse člane z zapadlimi obveznostmi.
               </div>
             </div>
-            <button className="btn-primary w-full md:w-auto">
+            <a href="/dashboard/sporocila" className="btn-primary w-full md:w-auto">
               <Send className="w-5 h-5" />
               Pošlji vsem ({zapadli.length})
-            </button>
+            </a>
           </div>
         </div>
       )}
-
-      <div className="card p-5 mb-6">
-        <div className="flex flex-wrap gap-2">
-          <span className="badge badge-info">Vsa ({seznam.length})</span>
-          <span className="badge badge-success"><CheckCircle2 className="w-3.5 h-3.5" /> Plačana ({placana.length})</span>
-          <span className="badge badge-muted"><Clock className="w-3.5 h-3.5" /> Neplačana ({neplacani.length})</span>
-          <span className="badge badge-danger"><XCircle className="w-3.5 h-3.5" /> Zapadla ({zapadli.length})</span>
-        </div>
-      </div>
 
       {seznam.length === 0 ? (
         <div className="card p-12 text-center">
@@ -141,44 +141,7 @@ export default async function PlacilaPage() {
           </div>
         </div>
       ) : (
-        <div className="card overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-navy-50 dark:bg-dc-700">
-                <tr>
-                  <th className="table-th">Član</th>
-                  <th className="table-th">Namen</th>
-                  <th className="table-th">Sklic</th>
-                  <th className="table-th text-right">Znesek</th>
-                  <th className="table-th">Rok</th>
-                  <th className="table-th">Status</th>
-                  <th className="table-th text-right">Akcija</th>
-                </tr>
-              </thead>
-              <tbody>
-                {seznam.map((p) => (
-                  <tr key={p.id} className="hover:bg-navy-50 dark:hover:bg-dc-400/40 transition">
-                    <td className="table-td font-semibold">
-                      {p.clani?.ime} {p.clani?.priimek}
-                    </td>
-                    <td className="table-td">{p.namen ?? "—"}</td>
-                    <td className="table-td font-mono text-sm text-navy-500 dark:text-dc-200">
-                      {p.sklic ?? "—"}
-                    </td>
-                    <td className="table-td text-right font-semibold">{formatEUR(Number(p.znesek))}</td>
-                    <td className="table-td">{formatDate(p.datum_zapadlosti ?? "")}</td>
-                    <td className="table-td"><StatusBadge status={p.status} /></td>
-                    <td className="table-td text-right">
-                      <button className="btn-ghost text-sm">
-                        <QrCode className="w-4 h-4" /> QR
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <PlacilaTable seznam={seznam} klub={klub} />
       )}
     </div>
   );

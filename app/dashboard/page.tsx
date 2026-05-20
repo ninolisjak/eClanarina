@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/components/PageHeader";
 import StatCard from "@/components/StatCard";
@@ -21,11 +23,11 @@ export default async function DashboardPage() {
   const klubId = (profil as { klub_id: string | null; ime: string | null } | null)?.klub_id ?? "";
   const imeUporabnika = (profil as { ime: string | null } | null)?.ime ?? "Nino";
 
-  type ClanRow = { id: string; ime: string; priimek: string; email: string | null; status: string; sekcije: { ime: string } | null };
+  type ClanRow = { id: string; ime: string; priimek: string; email: string | null; status: string; selekcije: { ime: string } | null };
   type PlaciloRow = { id: string; znesek: number; namen: string | null; datum_zapadlosti: string | null; status: string; clani: { ime: string; priimek: string } | null };
 
   const [{ data: claniRaw }, { data: placilaRaw }] = await Promise.all([
-    supabase.from("clani").select("id, ime, priimek, email, status, sekcije(ime)").eq("klub_id", klubId),
+    supabase.from("clani").select("id, ime, priimek, email, status, selekcije(ime)").eq("klub_id", klubId),
     supabase.from("placila").select("id, znesek, namen, datum_zapadlosti, status, clani(ime, priimek)").eq("klub_id", klubId).order("created_at", { ascending: false }),
   ]);
 
@@ -62,10 +64,10 @@ export default async function DashboardPage() {
                 Skupaj manjka <strong>{formatEUR(dolg)}</strong>. Pošljite jim opomnik z enim klikom.
               </div>
             </div>
-            <button className="btn-primary w-full md:w-auto">
+            <a href="/dashboard/sporocila" className="btn-primary w-full md:w-auto">
               <Send className="w-5 h-5" />
               Pošlji opomnike
-            </button>
+            </a>
           </div>
         </div>
       )}
@@ -109,7 +111,7 @@ export default async function DashboardPage() {
             </div>
             <div>
               <div className="text-lg font-semibold text-slate-900 dark:text-white">Dodaj novega člana</div>
-              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">Vpišite ime, kontakt in sekcijo</div>
+              <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">Vpišite ime, kontakt in selekcijo</div>
             </div>
           </a>
           <a href="/dashboard/placila" className="quick-tile">
@@ -130,7 +132,7 @@ export default async function DashboardPage() {
               <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">Email ali SMS vsem članom</div>
             </div>
           </a>
-          <button className="quick-tile">
+          <a href="/dashboard/clani" className="quick-tile">
             <div className="p-3 rounded-xl bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
               <FileText className="w-7 h-7" />
             </div>
@@ -138,7 +140,7 @@ export default async function DashboardPage() {
               <div className="text-lg font-semibold text-slate-900 dark:text-white">Izvozi seznam</div>
               <div className="text-sm text-slate-600 dark:text-slate-400 mt-1">Excel ali PDF za tiskanje</div>
             </div>
-          </button>
+          </a>
         </div>
       </div>
 
@@ -200,7 +202,7 @@ export default async function DashboardPage() {
               <thead className="bg-slate-50 dark:bg-slate-900/50">
                 <tr>
                   <th className="table-th">Ime in priimek</th>
-                  <th className="table-th">Sekcija</th>
+                  <th className="table-th">Selekcija</th>
                   <th className="table-th">Status</th>
                 </tr>
               </thead>
@@ -218,7 +220,7 @@ export default async function DashboardPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="table-td">{(m as any).sekcije?.ime ?? "—"}</td>
+                    <td className="table-td">{(m as any).selekcije?.ime ?? "—"}</td>
                     <td className="table-td"><StatusBadge status={m.status} /></td>
                   </tr>
                 ))}

@@ -19,7 +19,7 @@ const nav = [
   { href: "/dashboard/clani",      label: "Člani",     icon: Users },
   { href: "/dashboard/placila",    label: "Plačila",   icon: CreditCard },
   { href: "/dashboard/sporocila",  label: "Sporočila", icon: MessageSquare },
-  { href: "/dashboard/sekcije",    label: "Sekcije",   icon: Layers },
+  { href: "/dashboard/selekcije",  label: "Selekcije", icon: Layers },
   { href: "/dashboard/nastavitve", label: "Nastavitve",icon: Settings },
 ];
 

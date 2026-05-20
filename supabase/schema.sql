@@ -30,7 +30,7 @@ create table if not exists profili (
   created_at    timestamptz not null default now()
 );
 
-create table if not exists sekcije (
+create table if not exists selekcije (
   id            uuid primary key default gen_random_uuid(),
   klub_id       uuid not null references klubi(id) on delete cascade,
   ime           text not null,
@@ -52,7 +52,7 @@ create table if not exists tipi_clanarin (
 create table if not exists clani (
   id              uuid primary key default gen_random_uuid(),
   klub_id         uuid not null references klubi(id) on delete cascade,
-  sekcija_id      uuid references sekcije(id) on delete set null,
+  selekcija_id    uuid references selekcije(id) on delete set null,
   tip_clanarine_id uuid references tipi_clanarin(id) on delete set null,
   ime             text not null,
   priimek         text not null,
@@ -85,7 +85,7 @@ create table if not exists placila (
 
 alter table klubi          enable row level security;
 alter table profili        enable row level security;
-alter table sekcije        enable row level security;
+alter table selekcije      enable row level security;
 alter table tipi_clanarin  enable row level security;
 alter table clani          enable row level security;
 alter table placila        enable row level security;
@@ -99,25 +99,35 @@ as $$
 $$;
 
 -- profili: vsak vidi samo svojo vrstico
+drop policy if exists "profil_select" on profili;
+drop policy if exists "profil_insert" on profili;
+drop policy if exists "profil_update" on profili;
 create policy "profil_select" on profili for select using (id = auth.uid());
 create policy "profil_insert" on profili for insert with check (id = auth.uid());
 create policy "profil_update" on profili for update using (id = auth.uid());
 
 -- klubi: samo član kluba
+drop policy if exists "klub_select" on klubi;
+drop policy if exists "klub_insert" on klubi;
+drop policy if exists "klub_update" on klubi;
 create policy "klub_select" on klubi for select using (id = moj_klub_id());
 create policy "klub_insert" on klubi for insert with check (true); -- ob registraciji (še ni profila)
 create policy "klub_update" on klubi for update using (id = moj_klub_id());
 
--- sekcije
-create policy "sekcije_all" on sekcije for all using (klub_id = moj_klub_id());
+-- selekcije
+drop policy if exists "selekcije_all" on selekcije;
+create policy "selekcije_all" on selekcije for all using (klub_id = moj_klub_id());
 
 -- tipi_clanarin
+drop policy if exists "tipi_all" on tipi_clanarin;
 create policy "tipi_all" on tipi_clanarin for all using (klub_id = moj_klub_id());
 
 -- clani
+drop policy if exists "clani_all" on clani;
 create policy "clani_all" on clani for all using (klub_id = moj_klub_id());
 
 -- placila
+drop policy if exists "placila_all" on placila;
 create policy "placila_all" on placila for all using (klub_id = moj_klub_id());
 
 
@@ -140,6 +150,7 @@ begin
 end;
 $$;
 
-create or replace trigger on_auth_user_created
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure handle_new_user();

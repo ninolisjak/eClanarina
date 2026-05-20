@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import PageHeader from "@/components/PageHeader";
@@ -9,21 +11,21 @@ export default async function SporocilaPage() {
 
   type Clan = {
     id: string; ime: string; priimek: string; email: string | null;
-    status: string; sekcija_id: string | null;
+    status: string; selekcija_id: string | null;
   };
-  type Sekcija = { id: string; ime: string };
+  type Selekcija = { id: string; ime: string };
 
-  const [{ data: claniRaw }, { data: sekcijeRaw }] = await Promise.all([
+  const [{ data: claniRaw }, { data: selekcijeRaw }] = await Promise.all([
     supabase
       .from("clani")
-      .select("id, ime, priimek, email, status, sekcija_id")
+      .select("id, ime, priimek, email, status, selekcija_id")
       .eq("klub_id", klubId)
       .order("priimek"),
-    supabase.from("sekcije").select("id, ime").eq("klub_id", klubId).order("ime"),
+    supabase.from("selekcije").select("id, ime").eq("klub_id", klubId).order("ime"),
   ]);
 
   const clani = (claniRaw ?? []) as unknown as Clan[];
-  const sekcije = (sekcijeRaw ?? []) as unknown as Sekcija[];
+  const selekcije = (selekcijeRaw ?? []) as unknown as Selekcija[];
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -31,7 +33,7 @@ export default async function SporocilaPage() {
         title="Sporočila"
         description="Pošljite email vsem članom ali izbrani skupini."
       />
-      <SporociloForm clani={clani} sekcije={sekcije} />
+      <SporociloForm clani={clani} selekcije={selekcije} />
     </div>
   );
 }
