@@ -18,7 +18,7 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke }: Props) {
       <div className="flex items-center gap-4 px-5 py-4">
         {/* Mobile logo */}
         <Link href="/dashboard" className="flex items-center gap-3 lg:hidden">
-          <Image src="/logo.png" alt="eClanarina" width={36} height={36} className="rounded-lg" />
+          <Image src="/eclanarina_logo_nobg.png" alt="eClanarina" width={36} height={36} className="w-9 h-9 object-contain shrink-0" />
           <span className="text-lg font-bold text-navy-900 dark:text-dc-50">eClanarina</span>
         </Link>
 

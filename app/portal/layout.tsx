@@ -28,7 +28,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <header className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-navy-100 dark:bg-dc-700/95 dark:border-dc-900">
         <div className="max-w-3xl mx-auto flex items-center gap-4 px-5 py-4">
           <Link href="/portal" className="flex items-center gap-3">
-            <Image src="/logo.png" alt="eClanarina" width={36} height={36} className="rounded-lg" />
+            <Image src="/eclanarina_logo_nobg.png" alt="eClanarina" width={36} height={36} className="w-9 h-9 object-contain shrink-0" />
             <div>
               <div className="text-base font-bold text-navy-900 dark:text-dc-50 leading-tight">{imeKluba}</div>
               <div className="text-xs text-navy-400 dark:text-dc-300 leading-tight">Portal za člane</div>

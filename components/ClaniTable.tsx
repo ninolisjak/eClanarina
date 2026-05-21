@@ -5,7 +5,7 @@ import StatusBadge from "./StatusBadge";
 import EditClanModal from "./EditClanModal";
 import BulkEditModal from "./BulkEditModal";
 import { formatDate } from "@/lib/mockData";
-import { Pencil, Users, Search } from "lucide-react";
+import { Pencil, Users, Search, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 import PovabicClanaButton from "./PovabičlanaButton";
 
 interface Option { id: string; ime: string; }
@@ -32,23 +32,55 @@ interface Props {
   tipi: Option[];
 }
 
+type SortKey = "ime" | "selekcija" | "tip" | "status" | "datum_vpisa";
+type SortDir = "asc" | "desc";
+
+function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; sortDir: SortDir }) {
+  if (col !== sortKey) return <ChevronsUpDown className="w-3.5 h-3.5 opacity-30" />;
+  return sortDir === "asc"
+    ? <ChevronUp className="w-3.5 h-3.5" />
+    : <ChevronDown className="w-3.5 h-3.5" />;
+}
+
 export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
   const [editClan, setEditClan] = useState<Clan | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
   const [iskanje, setIskanje] = useState("");
   const [filterStatus, setFilterStatus] = useState<string | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>("ime");
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
 
-  const filtriran = seznam.filter((m) => {
-    if (filterStatus && m.status !== filterStatus) return false;
-    if (!iskanje) return true;
-    const q = iskanje.toLowerCase();
-    return (
-      m.ime.toLowerCase().includes(q) ||
-      m.priimek.toLowerCase().includes(q) ||
-      (m.email ?? "").toLowerCase().includes(q)
-    );
-  });
+  const toggleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir(d => d === "asc" ? "desc" : "asc");
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+  };
+
+  const filtriran = seznam
+    .filter((m) => {
+      if (filterStatus && m.status !== filterStatus) return false;
+      if (!iskanje) return true;
+      const q = iskanje.toLowerCase();
+      return (
+        m.ime.toLowerCase().includes(q) ||
+        m.priimek.toLowerCase().includes(q) ||
+        (m.email ?? "").toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      let av = "", bv = "";
+      if (sortKey === "ime")        { av = `${a.priimek} ${a.ime}`;         bv = `${b.priimek} ${b.ime}`; }
+      if (sortKey === "selekcija")  { av = a.selekcije?.ime ?? "";           bv = b.selekcije?.ime ?? ""; }
+      if (sortKey === "tip")        { av = a.tipi_clanarin?.ime ?? "";       bv = b.tipi_clanarin?.ime ?? ""; }
+      if (sortKey === "status")     { av = a.status;                         bv = b.status; }
+      if (sortKey === "datum_vpisa"){ av = a.datum_vpisa;                    bv = b.datum_vpisa; }
+      const cmp = av.localeCompare(bv, "sl");
+      return sortDir === "asc" ? cmp : -cmp;
+    });
 
   const toggleOne = (id: string) => {
     setSelected((prev) => {
@@ -124,12 +156,32 @@ export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
                     className="w-4 h-4 rounded accent-brand-500 cursor-pointer"
                   />
                 </th>
-                <th className="table-th">Ime in priimek</th>
+                <th className="table-th">
+                  <button onClick={() => toggleSort("ime")} className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition">
+                    Ime in priimek <SortIcon col="ime" sortKey={sortKey} sortDir={sortDir} />
+                  </button>
+                </th>
                 <th className="table-th">Kontakt</th>
-                <th className="table-th">Selekcija</th>
-                <th className="table-th">Članarina</th>
-                <th className="table-th">Status</th>
-                <th className="table-th">Vpisan</th>
+                <th className="table-th">
+                  <button onClick={() => toggleSort("selekcija")} className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition">
+                    Selekcija <SortIcon col="selekcija" sortKey={sortKey} sortDir={sortDir} />
+                  </button>
+                </th>
+                <th className="table-th">
+                  <button onClick={() => toggleSort("tip")} className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition">
+                    Članarina <SortIcon col="tip" sortKey={sortKey} sortDir={sortDir} />
+                  </button>
+                </th>
+                <th className="table-th">
+                  <button onClick={() => toggleSort("status")} className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition">
+                    Status <SortIcon col="status" sortKey={sortKey} sortDir={sortDir} />
+                  </button>
+                </th>
+                <th className="table-th">
+                  <button onClick={() => toggleSort("datum_vpisa")} className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition">
+                    Vpisan <SortIcon col="datum_vpisa" sortKey={sortKey} sortDir={sortDir} />
+                  </button>
+                </th>
                 <th className="table-th w-10" title="Portal">Portal</th>
                 <th className="table-th w-10"></th>
               </tr>
@@ -212,6 +264,8 @@ export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
         selekcije={selekcije}
         tipi={tipi}
         onClose={() => { setBulkOpen(false); setSelected(new Set()); }}
+        defaultSelekcija={selected.size === 1 ? (seznam.find(m => selected.has(m.id))?.selekcija_id ?? "") : undefined}
+        defaultTip={selected.size === 1 ? (seznam.find(m => selected.has(m.id))?.tip_clanarine_id ?? "") : undefined}
       />
     </>
   );

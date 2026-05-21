@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import StatusBadge from "@/components/StatusBadge";
 import PortalUpnButton from "@/components/PortalUpnButton";
 import { formatDate, formatEUR } from "@/lib/mockData";
-import { User, CreditCard, Calendar, Phone, Mail, Hash } from "lucide-react";
+import { User, CreditCard, Calendar, Phone, Mail, Hash, Link2 } from "lucide-react";
 import PortalUrediProfil from "@/components/PortalUrediProfil";
 
 export default async function PortalPage() {
@@ -37,7 +37,7 @@ export default async function PortalPage() {
   if (!clan) {
     return (
       <div className="card p-12 text-center">
-        <div className="text-5xl mb-4">🔗</div>
+        <div className="flex justify-center mb-4"><Link2 className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
         <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50 mb-2">Račun ni povezan</h2>
         <p className="text-base text-navy-500 dark:text-dc-300">
           Vaš račun še ni povezan z nobenim članom. Prosite skrbnika kluba, da vas povabi.

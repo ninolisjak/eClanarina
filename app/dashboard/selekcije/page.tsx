@@ -35,7 +35,7 @@ export default async function SelekcijePage() {
 
       {selekcije.length === 0 ? (
         <div className="card p-12 text-center">
-          <div className="text-5xl mb-4">🏟️</div>
+          <div className="flex justify-center mb-4"><Layers className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
           <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50 mb-2">Še ni selekcij</h2>
           <p className="text-base text-navy-500 dark:text-dc-200 mb-6 max-w-md mx-auto">
             Selekcije so skupine vašega kluba (npr. U13, U15, Veterani).

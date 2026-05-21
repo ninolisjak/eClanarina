@@ -35,16 +35,14 @@ export default function Sidebar() {
         className="flex items-center gap-3 px-6 py-5
                    border-b border-navy-100 dark:border-dc-900"
       >
-        <div className="w-14 h-14 rounded-xl bg-navy-900 dark:bg-dc-900 shrink-0 overflow-hidden flex items-center justify-center">
-          <Image
-            src="/logo.png"
-            alt="eClanarina"
-            width={120}
-            height={120}
-            priority
-            style={{ width: "90px", height: "90px", display: "block" }}
-          />
-        </div>
+        <Image
+          src="/eclanarina_logo_nobg.png"
+          alt="eClanarina"
+          width={90}
+          height={90}
+          priority
+          className="w-30 h-30 object-contain shrink-0"
+        />
         <div>
           <div className="text-lg font-bold text-navy-900 dark:text-dc-50">eClanarina</div>
           <div className="text-xs text-navy-400 dark:text-dc-200">Vaš klub na enem mestu</div>
