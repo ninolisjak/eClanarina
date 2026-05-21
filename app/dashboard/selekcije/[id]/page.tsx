@@ -20,6 +20,7 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
     id: string; ime: string; priimek: string; email: string | null;
     telefon: string | null; datum_rojstva: string | null; status: string;
     datum_vpisa: string; selekcija_id: string | null; tip_clanarine_id: string | null;
+    user_id: string | null;
     selekcije: { ime: string } | null;
     tipi_clanarin: { ime: string; cena: number } | null;
   };
@@ -29,7 +30,7 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
     supabase.from("selekcije").select("id, ime, trener, termin").eq("id", id).eq("klub_id", klubId).maybeSingle(),
     supabase
       .from("clani")
-      .select("id, ime, priimek, email, telefon, datum_rojstva, status, datum_vpisa, selekcija_id, tip_clanarine_id, selekcije(ime), tipi_clanarin(ime, cena)")
+      .select("id, ime, priimek, email, telefon, datum_rojstva, status, datum_vpisa, selekcija_id, tip_clanarine_id, user_id, selekcije(ime), tipi_clanarin(ime, cena)")
       .eq("klub_id", klubId)
       .eq("selekcija_id", id)
       .order("priimek"),

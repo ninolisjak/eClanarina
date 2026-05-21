@@ -6,6 +6,7 @@ import EditClanModal from "./EditClanModal";
 import BulkEditModal from "./BulkEditModal";
 import { formatDate } from "@/lib/mockData";
 import { Pencil, Users, Search } from "lucide-react";
+import PovabicClanaButton from "./PovabičlanaButton";
 
 interface Option { id: string; ime: string; }
 
@@ -20,6 +21,7 @@ interface Clan {
   datum_vpisa: string;
   selekcija_id: string | null;
   tip_clanarine_id: string | null;
+  user_id: string | null;
   selekcije: { ime: string } | null;
   tipi_clanarin: { ime: string; cena: number } | null;
 }
@@ -128,6 +130,7 @@ export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
                 <th className="table-th">Članarina</th>
                 <th className="table-th">Status</th>
                 <th className="table-th">Vpisan</th>
+                <th className="table-th w-10" title="Portal">Portal</th>
                 <th className="table-th w-10"></th>
               </tr>
             </thead>
@@ -171,6 +174,13 @@ export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
                   <td className="table-td text-navy-500 dark:text-dc-200">{m.tipi_clanarin?.ime ?? "—"}</td>
                   <td className="table-td"><StatusBadge status={m.status} /></td>
                   <td className="table-td text-navy-500 dark:text-dc-200">{formatDate(m.datum_vpisa)}</td>
+                  <td className="table-td" onClick={(e) => e.stopPropagation()}>
+                    <PovabicClanaButton
+                      clanId={m.id}
+                      email={m.email}
+                      userIdLinked={!!m.user_id}
+                    />
+                  </td>
                   <td className="table-td" onClick={(e) => e.stopPropagation()}>
                     <button
                       onClick={() => setEditClan(m)}
