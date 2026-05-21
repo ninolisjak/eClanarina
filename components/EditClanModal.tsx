@@ -16,22 +16,22 @@ interface Clan {
   telefon: string | null;
   datum_rojstva: string | null;
   status: string;
-  sekcija_id: string | null;
+  selekcija_id: string | null;
   tip_clanarine_id: string | null;
 }
 
 interface Props {
   clan: Clan | null;
-  sekcije: Option[];
+  selekcije: Option[];
   tipi: Option[];
   onClose: () => void;
 }
 
-export default function EditClanModal({ clan, sekcije, tipi, onClose }: Props) {
+export default function EditClanModal({ clan, selekcije, tipi, onClose }: Props) {
   const router = useRouter();
   const [form, setForm] = useState({
     ime: "", priimek: "", email: "", telefon: "",
-    datum_rojstva: "", sekcija_id: "", tip_clanarine_id: "", status: "aktiven",
+    datum_rojstva: "", selekcija_id: "", tip_clanarine_id: "", status: "aktiven",
   });
   const [loading, setLoading] = useState(false);
   const [napaka, setNapaka] = useState("");
@@ -44,7 +44,7 @@ export default function EditClanModal({ clan, sekcije, tipi, onClose }: Props) {
         email: clan.email ?? "",
         telefon: clan.telefon ?? "",
         datum_rojstva: clan.datum_rojstva ?? "",
-        sekcija_id: clan.sekcija_id ?? "",
+        selekcija_id: clan.selekcija_id ?? "",
         tip_clanarine_id: clan.tip_clanarine_id ?? "",
         status: clan.status,
       });
@@ -68,7 +68,7 @@ export default function EditClanModal({ clan, sekcije, tipi, onClose }: Props) {
       email: form.email || null,
       telefon: form.telefon || null,
       datum_rojstva: form.datum_rojstva || null,
-      sekcija_id: form.sekcija_id || null,
+      selekcija_id: form.selekcija_id || null,
       tip_clanarine_id: form.tip_clanarine_id || null,
       status: form.status,
     }).eq("id", clan.id);
@@ -132,10 +132,10 @@ export default function EditClanModal({ clan, sekcije, tipi, onClose }: Props) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-base font-semibold mb-2">Sekcija</label>
-            <select className="input" value={form.sekcija_id} onChange={set("sekcija_id")}>
+            <label className="block text-base font-semibold mb-2">Selekcija</label>
+            <select className="input" value={form.selekcija_id} onChange={set("selekcija_id")}>
               <option value="">— brez —</option>
-              {sekcije.map((s) => (
+              {selekcije.map((s) => (
                 <option key={s.id} value={s.id}>{s.ime}</option>
               ))}
             </select>

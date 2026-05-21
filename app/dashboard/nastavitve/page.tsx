@@ -1,8 +1,11 @@
+export const dynamic = "force-dynamic";
+
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import PageHeader from "@/components/PageHeader";
 import NastavitveForm from "@/components/NastavitveForm";
 import TipiClanarinManager from "@/components/TipiClanarinManager";
+import OpomnikiNastavitve from "@/components/OpomnikiNastavitve";
 
 export default async function NastavitvePage() {
   const supabase = await createClient();
@@ -20,13 +23,20 @@ export default async function NastavitvePage() {
     id: string; ime: string; cena: number; obdobje: string; opis: string | null;
   };
 
-  const [{ data: klubRaw }, { data: tipiRaw }] = await Promise.all([
+  type OpomnikiNav = {
+    aktiven: boolean; dni_pred: number; poslji_zapadle: boolean;
+    predmet: string; besedilo: string;
+  };
+
+  const [{ data: klubRaw }, { data: tipiRaw }, { data: opomnikiRaw }] = await Promise.all([
     supabase.from("klubi").select("*").eq("id", klubId).maybeSingle(),
     supabase.from("tipi_clanarin").select("id, ime, cena, obdobje, opis").eq("klub_id", klubId).order("ime"),
+    supabase.from("opomniki_nastavitve").select("aktiven, dni_pred, poslji_zapadle, predmet, besedilo").eq("klub_id", klubId).maybeSingle(),
   ]);
 
-  const klub = klubRaw as Klub | null;
-  const tipi = (tipiRaw ?? []) as unknown as Tip[];
+  const klub      = klubRaw as Klub | null;
+  const tipi      = (tipiRaw ?? []) as unknown as Tip[];
+  const opomniki  = opomnikiRaw as OpomnikiNav | null;
 
   if (!klub) {
     return (
@@ -47,6 +57,7 @@ export default async function NastavitvePage() {
       />
       <NastavitveForm klub={klub} />
       <TipiClanarinManager klubId={klubId} tipi={tipi} />
+      <OpomnikiNastavitve klubId={klubId} nastavitve={opomniki} />
     </div>
   );
 }

@@ -33,7 +33,7 @@ export interface Database {
         Insert: Omit<Database["public"]["Tables"]["profili"]["Row"], "created_at">;
         Update: Partial<Database["public"]["Tables"]["profili"]["Insert"]>;
       };
-      sekcije: {
+      selekcije: {
         Row: {
           id: string;
           klub_id: string;
@@ -42,8 +42,8 @@ export interface Database {
           termin: string | null;
           created_at: string;
         };
-        Insert: Omit<Database["public"]["Tables"]["sekcije"]["Row"], "id" | "created_at">;
-        Update: Partial<Database["public"]["Tables"]["sekcije"]["Insert"]>;
+        Insert: Omit<Database["public"]["Tables"]["selekcije"]["Row"], "id" | "created_at">;
+        Update: Partial<Database["public"]["Tables"]["selekcije"]["Insert"]>;
       };
       tipi_clanarin: {
         Row: {
@@ -62,7 +62,7 @@ export interface Database {
         Row: {
           id: string;
           klub_id: string;
-          sekcija_id: string | null;
+          selekcija_id: string | null;
           tip_clanarine_id: string | null;
           ime: string;
           priimek: string;
@@ -99,13 +99,13 @@ export interface Database {
 // Convenience types
 export type Klub = Database["public"]["Tables"]["klubi"]["Row"];
 export type Profil = Database["public"]["Tables"]["profili"]["Row"];
-export type Sekcija = Database["public"]["Tables"]["sekcije"]["Row"];
+export type Selekcija = Database["public"]["Tables"]["selekcije"]["Row"];
 export type TipClanarine = Database["public"]["Tables"]["tipi_clanarin"]["Row"];
 export type Clan = Database["public"]["Tables"]["clani"]["Row"];
 export type Placilo = Database["public"]["Tables"]["placila"]["Row"];
 
 export type ClanZJoini = Clan & {
-  sekcije: Pick<Sekcija, "ime"> | null;
+  selekcije: Pick<Selekcija, "ime"> | null;
   tipi_clanarin: Pick<TipClanarine, "ime" | "cena"> | null;
 };
 

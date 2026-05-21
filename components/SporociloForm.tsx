@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Mail, Send, Users, AlertCircle, CheckCircle2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Mail, Send, Users, AlertCircle, CheckCircle2, Settings } from "lucide-react";
 
 interface Clan {
   id: string;
@@ -9,31 +9,39 @@ interface Clan {
   priimek: string;
   email: string | null;
   status: string;
-  sekcija_id: string | null;
+  selekcija_id: string | null;
 }
 
-interface Sekcija { id: string; ime: string; }
+interface Selekcija { id: string; ime: string; }
 
 interface Props {
   clani: Clan[];
-  sekcije: Sekcija[];
+  selekcije: Selekcija[];
 }
 
-type Target = "vsi" | "aktivni" | string; // "sekcija:<id>"
+type Target = "vsi" | "aktivni" | string; // "selekcija:<id>"
 
-export default function SporociloForm({ clani, sekcije }: Props) {
+export default function SporociloForm({ clani, selekcije }: Props) {
   const [target, setTarget] = useState<Target>("vsi");
   const [naslov, setNaslov] = useState("");
   const [besedilo, setBesedilo] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [emailConfigured, setEmailConfigured] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    fetch("/api/email-status")
+      .then((r) => r.json())
+      .then((d) => setEmailConfigured(!!d.configured))
+      .catch(() => setEmailConfigured(null));
+  }, []);
 
   const prejemniki = useMemo(() => {
     let pool = clani;
     if (target === "aktivni") pool = clani.filter((c) => c.status === "aktiven");
-    else if (target.startsWith("sekcija:")) {
-      const sid = target.slice("sekcija:".length);
-      pool = clani.filter((c) => c.sekcija_id === sid);
+    else if (target.startsWith("selekcija:")) {
+      const sid = target.slice("selekcija:".length);
+      pool = clani.filter((c) => c.selekcija_id === sid);
     }
     return pool.filter((c) => c.email && c.email.includes("@"));
   }, [clani, target]);
@@ -96,6 +104,19 @@ export default function SporociloForm({ clani, sekcije }: Props) {
         </div>
       </div>
 
+      {emailConfigured === false && (
+        <div className="flex items-start gap-3 rounded-xl p-4 bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-200">
+          <Settings className="w-5 h-5 shrink-0 mt-0.5" />
+          <div className="text-base">
+            <strong>Email pošiljatelj ni nastavljen.</strong> Za pošiljanje sporočil dodajte spremenljivki{" "}
+            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">RESEND_API_KEY</code>{" "}
+            in{" "}
+            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">RESEND_FROM_EMAIL</code>{" "}
+            v datoteko <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">.env.local</code>.
+          </div>
+        </div>
+      )}
+
       <div>
         <label className="block text-base font-semibold mb-2">Komu</label>
         <select
@@ -105,11 +126,11 @@ export default function SporociloForm({ clani, sekcije }: Props) {
         >
           <option value="vsi">Vsi člani ({clani.length})</option>
           <option value="aktivni">Samo aktivni člani ({aktivniCount})</option>
-          {sekcije.map((s) => {
-            const count = clani.filter((c) => c.sekcija_id === s.id).length;
+          {selekcije.map((s) => {
+            const count = clani.filter((c) => c.selekcija_id === s.id).length;
             return (
-              <option key={s.id} value={`sekcija:${s.id}`}>
-                Sekcija: {s.ime} ({count})
+              <option key={s.id} value={`selekcija:${s.id}`}>
+                Selekcija: {s.ime} ({count})
               </option>
             );
           })}

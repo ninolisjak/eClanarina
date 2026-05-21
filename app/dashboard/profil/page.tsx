@@ -1,7 +1,9 @@
+export const dynamic = "force-dynamic";
+
 import { createClient } from "@/lib/supabase/server";
 import PageHeader from "@/components/PageHeader";
-import LogoutButton from "@/components/LogoutButton";
-import { User, Mail, Phone, Shield, Key, Save } from "lucide-react";
+import ProfilForm from "@/components/ProfilForm";
+import { User, Mail, Shield, Key } from "lucide-react";
 
 export default async function ProfilPage() {
   const supabase = await createClient();
@@ -53,28 +55,18 @@ export default async function ProfilPage() {
           </div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">Osebni podatki</h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-base font-semibold mb-2">Ime</label>
-            <input className="input" defaultValue={profil?.ime ?? ""} />
-          </div>
-          <div>
-            <label className="block text-base font-semibold mb-2">Priimek</label>
-            <input className="input" defaultValue={profil?.priimek ?? ""} />
-          </div>
-          <div>
-            <label className="block text-base font-semibold mb-2">
-              <Mail className="w-4 h-4 inline mr-1.5 -mt-0.5" />Email
-            </label>
-            <input className="input" defaultValue={user?.email ?? ""} disabled />
-          </div>
-          <div>
-            <label className="block text-base font-semibold mb-2">
-              <Phone className="w-4 h-4 inline mr-1.5 -mt-0.5" />Telefon
-            </label>
-            <input className="input" defaultValue={profil?.telefon ?? ""} />
-          </div>
+        <div className="mb-4">
+          <label className="block text-base font-semibold mb-2">
+            <Mail className="w-4 h-4 inline mr-1.5 -mt-0.5" />Email
+          </label>
+          <input className="input" defaultValue={user?.email ?? ""} disabled />
         </div>
+        <ProfilForm
+          userId={user!.id}
+          ime={profil?.ime ?? ""}
+          priimek={profil?.priimek ?? ""}
+          telefon={profil?.telefon ?? ""}
+        />
       </section>
 
       <section className="card p-6 mb-6">
@@ -92,16 +84,6 @@ export default async function ProfilPage() {
           <button className="btn-secondary">Spremeni geslo</button>
         </div>
       </section>
-
-      <div className="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
-        <LogoutButton />
-        <div className="flex gap-3 justify-end">
-          <button className="btn-secondary">Prekliči</button>
-          <button className="btn-primary">
-            <Save className="w-5 h-5" />Shrani
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

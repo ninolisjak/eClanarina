@@ -11,20 +11,20 @@ interface Option { id: string; ime: string; }
 interface Props {
   open: boolean;
   ids: string[];
-  sekcije: Option[];
+  selekcije: Option[];
   tipi: Option[];
   onClose: () => void;
 }
 
-export default function BulkEditModal({ open, ids, sekcije, tipi, onClose }: Props) {
+export default function BulkEditModal({ open, ids, selekcije, tipi, onClose }: Props) {
   const router = useRouter();
-  const [sekcija_id, setSekcijaId] = useState("");
+  const [selekcija_id, setSelekcijaId] = useState("");
   const [tip_clanarine_id, setTipId] = useState("");
   const [loading, setLoading] = useState(false);
   const [napaka, setNapaka] = useState("");
 
   const close = () => {
-    setSekcijaId("");
+    setSelekcijaId("");
     setTipId("");
     setNapaka("");
     onClose();
@@ -32,7 +32,7 @@ export default function BulkEditModal({ open, ids, sekcije, tipi, onClose }: Pro
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!sekcija_id && !tip_clanarine_id) {
+    if (!selekcija_id && !tip_clanarine_id) {
       setNapaka("Izberite vsaj eno polje za spremembo.");
       return;
     }
@@ -40,7 +40,7 @@ export default function BulkEditModal({ open, ids, sekcije, tipi, onClose }: Pro
     setLoading(true);
 
     const patch: Record<string, string | null> = {};
-    if (sekcija_id !== "") patch.sekcija_id = sekcija_id === "null_val" ? null : sekcija_id;
+    if (selekcija_id !== "") patch.selekcija_id = selekcija_id === "null_val" ? null : selekcija_id;
     if (tip_clanarine_id !== "") patch.tip_clanarine_id = tip_clanarine_id === "null_val" ? null : tip_clanarine_id;
 
     const supabase = createClient();
@@ -66,11 +66,11 @@ export default function BulkEditModal({ open, ids, sekcije, tipi, onClose }: Pro
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block text-base font-semibold mb-2">Premakni v sekcijo</label>
-          <select className="input" value={sekcija_id} onChange={(e) => setSekcijaId(e.target.value)}>
+          <label className="block text-base font-semibold mb-2">Premakni v selekcijo</label>
+          <select className="input" value={selekcija_id} onChange={(e) => setSelekcijaId(e.target.value)}>
             <option value="">— ne spreminjaj —</option>
-            <option value="null_val">— odstrani iz sekcije —</option>
-            {sekcije.map((s) => (
+            <option value="null_val">— odstrani iz selekcije —</option>
+            {selekcije.map((s) => (
               <option key={s.id} value={s.id}>{s.ime}</option>
             ))}
           </select>

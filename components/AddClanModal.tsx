@@ -10,21 +10,21 @@ interface Option { id: string; ime: string; }
 
 interface Props {
   klubId: string;
-  sekcije: Option[];
+  selekcije: Option[];
   tipi: Option[];
-  defaultSekcijaId?: string;
+  defaultSelekcijaId?: string;
 }
 
 const empty = {
   ime: "", priimek: "", email: "", telefon: "",
-  datum_rojstva: "", sekcija_id: "", tip_clanarine_id: "",
+  datum_rojstva: "", selekcija_id: "", tip_clanarine_id: "",
   status: "aktiven" as const,
 };
 
-export default function AddClanModal({ klubId, sekcije, tipi, defaultSekcijaId }: Props) {
+export default function AddClanModal({ klubId, selekcije, tipi, defaultSelekcijaId }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState<typeof empty>({ ...empty, sekcija_id: defaultSekcijaId ?? "" });
+  const [form, setForm] = useState<typeof empty>({ ...empty, selekcija_id: defaultSelekcijaId ?? "" });
   const [loading, setLoading] = useState(false);
   const [napaka, setNapaka] = useState("");
 
@@ -34,7 +34,7 @@ export default function AddClanModal({ klubId, sekcije, tipi, defaultSekcijaId }
   const close = () => {
     setOpen(false);
     setNapaka("");
-    setForm({ ...empty, sekcija_id: defaultSekcijaId ?? "" });
+    setForm({ ...empty, selekcija_id: defaultSelekcijaId ?? "" });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,7 +50,7 @@ export default function AddClanModal({ klubId, sekcije, tipi, defaultSekcijaId }
       email: form.email || null,
       telefon: form.telefon || null,
       datum_rojstva: form.datum_rojstva || null,
-      sekcija_id: form.sekcija_id || null,
+      selekcija_id: form.selekcija_id || null,
       tip_clanarine_id: form.tip_clanarine_id || null,
       status: form.status,
     });
@@ -120,16 +120,16 @@ export default function AddClanModal({ klubId, sekcije, tipi, defaultSekcijaId }
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-base font-semibold mb-2">Sekcija</label>
-              <select className="input" value={form.sekcija_id} onChange={set("sekcija_id")}>
+              <label className="block text-base font-semibold mb-2">Selekcija</label>
+              <select className="input" value={form.selekcija_id} onChange={set("selekcija_id")}>
                 <option value="">— brez —</option>
-                {sekcije.map((s) => (
+                {selekcije.map((s) => (
                   <option key={s.id} value={s.id}>{s.ime}</option>
                 ))}
               </select>
-              {sekcije.length === 0 && (
+              {selekcije.length === 0 && (
                 <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                  Najprej ustvarite sekcijo na strani Sekcije.
+                  Najprej ustvarite selekcijo na strani Selekcije.
                 </div>
               )}
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import ExcelExportButton from "./ExcelExportButton";
+import ExportButton from "./ExportButton";
 import { formatDate } from "@/lib/mockData";
 
 interface Clan {
@@ -12,7 +12,7 @@ interface Clan {
   datum_rojstva: string | null;
   status: string;
   datum_vpisa: string;
-  sekcije: { ime: string } | null;
+  selekcije: { ime: string } | null;
   tipi_clanarin: { ime: string; cena: number } | null;
 }
 
@@ -24,17 +24,18 @@ const statusLabel: Record<string, string> = {
 
 export default function ClaniExportButton({ seznam }: { seznam: Clan[] }) {
   return (
-    <ExcelExportButton
+    <ExportButton
       data={seznam}
       filename="clani"
       sheetName="Člani"
+      title="Seznam članov"
       columns={[
         { key: "ime",           header: "Ime" },
         { key: "priimek",       header: "Priimek" },
         { key: "email",         header: "Email",         format: (v) => v ?? "" },
         { key: "telefon",       header: "Telefon",       format: (v) => v ?? "" },
         { key: "datum_rojstva", header: "Datum rojstva", format: (v) => v ? formatDate(v) : "" },
-        { key: "sekcije",       header: "Sekcija",       format: (v) => v?.ime ?? "" },
+        { key: "selekcije",     header: "Selekcija",     format: (v) => v?.ime ?? "" },
         { key: "tipi_clanarin", header: "Tip članarine", format: (v) => v?.ime ?? "" },
         { key: "tipi_clanarin", header: "Znesek (€)",    format: (v) => v?.cena ? Number(v.cena) : "" },
         { key: "status",        header: "Status",        format: (v) => statusLabel[v] ?? v },

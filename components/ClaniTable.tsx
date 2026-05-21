@@ -5,7 +5,7 @@ import StatusBadge from "./StatusBadge";
 import EditClanModal from "./EditClanModal";
 import BulkEditModal from "./BulkEditModal";
 import { formatDate } from "@/lib/mockData";
-import { Pencil, Users } from "lucide-react";
+import { Pencil, Users, Search } from "lucide-react";
 
 interface Option { id: string; ime: string; }
 
@@ -18,22 +18,35 @@ interface Clan {
   datum_rojstva: string | null;
   status: string;
   datum_vpisa: string;
-  sekcija_id: string | null;
+  selekcija_id: string | null;
   tip_clanarine_id: string | null;
-  sekcije: { ime: string } | null;
+  selekcije: { ime: string } | null;
   tipi_clanarin: { ime: string; cena: number } | null;
 }
 
 interface Props {
   seznam: Clan[];
-  sekcije: Option[];
+  selekcije: Option[];
   tipi: Option[];
 }
 
-export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
+export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
   const [editClan, setEditClan] = useState<Clan | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
+  const [iskanje, setIskanje] = useState("");
+  const [filterStatus, setFilterStatus] = useState<string | null>(null);
+
+  const filtriran = seznam.filter((m) => {
+    if (filterStatus && m.status !== filterStatus) return false;
+    if (!iskanje) return true;
+    const q = iskanje.toLowerCase();
+    return (
+      m.ime.toLowerCase().includes(q) ||
+      m.priimek.toLowerCase().includes(q) ||
+      (m.email ?? "").toLowerCase().includes(q)
+    );
+  });
 
   const toggleOne = (id: string) => {
     setSelected((prev) => {
@@ -44,18 +57,37 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
   };
 
   const toggleAll = () => {
-    if (selected.size === seznam.length) {
+    if (selected.size === filtriran.length) {
       setSelected(new Set());
     } else {
-      setSelected(new Set(seznam.map((m) => m.id)));
+      setSelected(new Set(filtriran.map((m) => m.id)));
     }
   };
 
-  const allChecked = seznam.length > 0 && selected.size === seznam.length;
-  const someChecked = selected.size > 0 && selected.size < seznam.length;
+  const allChecked = filtriran.length > 0 && selected.size === filtriran.length;
+  const someChecked = selected.size > 0 && selected.size < filtriran.length;
 
   return (
     <>
+      <div className="card p-5 mb-6">
+        <div className="relative">
+          <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            placeholder="Poišči člana po imenu ali emailu…"
+            className="input pl-12"
+            value={iskanje}
+            onChange={(e) => setIskanje(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2 mt-4">
+          <button onClick={() => setFilterStatus(null)} className={`badge ${filterStatus === null ? "badge-info" : "badge-muted"}`}>Vsi ({seznam.length})</button>
+          <button onClick={() => setFilterStatus("aktiven")} className={`badge ${filterStatus === "aktiven" ? "badge-success" : "badge-muted"}`}>Aktivni ({seznam.filter(m => m.status === "aktiven").length})</button>
+          <button onClick={() => setFilterStatus("v_mirovanju")} className={`badge ${filterStatus === "v_mirovanju" ? "badge-warning" : "badge-muted"}`}>V mirovanju ({seznam.filter(m => m.status === "v_mirovanju").length})</button>
+          <button onClick={() => setFilterStatus("neaktiven")} className={`badge ${filterStatus === "neaktiven" ? "badge-muted" : "badge-muted"}`}>Neaktivni ({seznam.filter(m => m.status === "neaktiven").length})</button>
+        </div>
+      </div>
+
       {selected.size > 0 && (
         <div className="flex items-center gap-4 px-5 py-3 mb-2
                         bg-brand-50 border border-brand-200 rounded-xl
@@ -92,7 +124,7 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
                 </th>
                 <th className="table-th">Ime in priimek</th>
                 <th className="table-th">Kontakt</th>
-                <th className="table-th">Sekcija</th>
+                <th className="table-th">Selekcija</th>
                 <th className="table-th">Članarina</th>
                 <th className="table-th">Status</th>
                 <th className="table-th">Vpisan</th>
@@ -100,7 +132,7 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
               </tr>
             </thead>
             <tbody>
-              {seznam.map((m) => (
+              {filtriran.map((m) => (
                 <tr
                   key={m.id}
                   className={`transition cursor-pointer
@@ -135,7 +167,7 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
                     <div className="text-navy-800 dark:text-dc-50">{m.email ?? "—"}</div>
                     <div className="text-sm text-navy-400 dark:text-dc-200">{m.telefon ?? ""}</div>
                   </td>
-                  <td className="table-td text-navy-700 dark:text-dc-100">{m.sekcije?.ime ?? "—"}</td>
+                  <td className="table-td text-navy-700 dark:text-dc-100">{m.selekcije?.ime ?? "—"}</td>
                   <td className="table-td text-navy-500 dark:text-dc-200">{m.tipi_clanarin?.ime ?? "—"}</td>
                   <td className="table-td"><StatusBadge status={m.status} /></td>
                   <td className="table-td text-navy-500 dark:text-dc-200">{formatDate(m.datum_vpisa)}</td>
@@ -159,7 +191,7 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
 
       <EditClanModal
         clan={editClan}
-        sekcije={sekcije}
+        selekcije={selekcije}
         tipi={tipi}
         onClose={() => setEditClan(null)}
       />
@@ -167,7 +199,7 @@ export default function ClaniTable({ seznam, sekcije, tipi }: Props) {
       <BulkEditModal
         open={bulkOpen}
         ids={Array.from(selected)}
-        sekcije={sekcije}
+        selekcije={selekcije}
         tipi={tipi}
         onClose={() => { setBulkOpen(false); setSelected(new Set()); }}
       />
