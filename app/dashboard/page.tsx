@@ -44,7 +44,7 @@ export default async function DashboardPage() {
   return (
     <div className="max-w-6xl mx-auto">
       <PageHeader
-        title={`Dober dan, ${imeUporabnika} 👋`}
+        title={`Dober dan, ${imeUporabnika}`}
         description="Tukaj je hiter pregled vašega kluba. Spodaj je tisto, kar potrebuje vašo pozornost."
       />
 

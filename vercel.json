@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/opomniki",
+      "schedule": "0 7 * * *"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Users } from "lucide-react";
@@ -14,14 +14,24 @@ interface Props {
   selekcije: Option[];
   tipi: Option[];
   onClose: () => void;
+  defaultSelekcija?: string;
+  defaultTip?: string;
 }
 
-export default function BulkEditModal({ open, ids, selekcije, tipi, onClose }: Props) {
+export default function BulkEditModal({ open, ids, selekcije, tipi, onClose, defaultSelekcija, defaultTip }: Props) {
   const router = useRouter();
-  const [selekcija_id, setSelekcijaId] = useState("");
-  const [tip_clanarine_id, setTipId] = useState("");
+  const [selekcija_id, setSelekcijaId] = useState(ids.length === 1 ? (defaultSelekcija ?? "") : "");
+  const [tip_clanarine_id, setTipId] = useState(ids.length === 1 ? (defaultTip ?? "") : "");
   const [loading, setLoading] = useState(false);
   const [napaka, setNapaka] = useState("");
+
+  useEffect(() => {
+    if (open) {
+      setSelekcijaId(ids.length === 1 ? (defaultSelekcija ?? "") : "");
+      setTipId(ids.length === 1 ? (defaultTip ?? "") : "");
+      setNapaka("");
+    }
+  }, [open, ids, defaultSelekcija, defaultTip]);
 
   const close = () => {
     setSelekcijaId("");

@@ -1,0 +1,45 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { getKlubId } from "@/lib/supabase/queries";
+
+export interface ClanImportRow {
+  ime: string;
+  priimek: string;
+  email: string | null;
+  telefon: string | null;
+  datum_rojstva: string | null;
+  status: string;
+}
+
+export async function uvozClane(rows: ClanImportRow[]): Promise<{ uvozenih: number; napake: string[] }> {
+  const supabase = await createClient();
+  const klubId = await getKlubId();
+
+  const valid = rows.filter((r) => r.ime?.trim() && r.priimek?.trim());
+  const napake: string[] = [];
+
+  if (valid.length === 0) {
+    return { uvozenih: 0, napake: ["Ni veljavnih vrstic (vsaka mora imeti Ime in Priimek)."] };
+  }
+
+  const payload = valid.map((r) => ({
+    klub_id: klubId,
+    ime: r.ime.trim(),
+    priimek: r.priimek.trim(),
+    email: r.email?.trim() || null,
+    telefon: r.telefon?.trim() || null,
+    datum_rojstva: r.datum_rojstva || null,
+    status: ["aktiven", "neaktiven", "v_mirovanju"].includes(r.status) ? r.status : "aktiven",
+  }));
+
+  const { error } = await supabase.from("clani").insert(payload);
+
+  if (error) {
+    return { uvozenih: 0, napake: [error.message] };
+  }
+
+  revalidatePath("/dashboard/clani");
+  return { uvozenih: payload.length, napake };
+}

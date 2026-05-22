@@ -131,7 +131,7 @@ export default async function PlacilaPage() {
 
       {seznam.length === 0 ? (
         <div className="card p-12 text-center">
-          <div className="text-5xl mb-4">💳</div>
+          <div className="flex justify-center mb-4"><Wallet className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
           <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50 mb-2">Še ni plačil</h2>
           <p className="text-base text-navy-500 dark:text-dc-200 mb-6">
             Kliknite "Novo plačilo" in zabeležite prvo plačilo članarine.
