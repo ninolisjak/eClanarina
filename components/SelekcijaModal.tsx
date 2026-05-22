@@ -10,20 +10,25 @@ interface Selekcija {
   ime: string;
   trener: string | null;
   termin: string | null;
+  trener_id?: string | null;
 }
+
+interface Trener { id: string; ime: string; }
 
 interface Props {
   klubId: string;
   /** When set, the modal is in edit mode. */
   selekcija?: Selekcija | null;
+  /** Razpoložljivi trenerji (uporabniški računi) za dodelitev. */
+  trenerji?: Trener[];
   /** Controlled open state. If omitted, modal renders its own trigger button. */
   open?: boolean;
   onClose?: () => void;
 }
 
-const empty = { ime: "", trener: "", termin: "" };
+const empty = { ime: "", trener: "", termin: "", trener_id: "" };
 
-export default function SelekcijaModal({ klubId, selekcija, open, onClose }: Props) {
+export default function SelekcijaModal({ klubId, selekcija, trenerji = [], open, onClose }: Props) {
   const isControlled = open !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = isControlled ? open! : internalOpen;
@@ -39,6 +44,7 @@ export default function SelekcijaModal({ klubId, selekcija, open, onClose }: Pro
         ime: selekcija.ime,
         trener: selekcija.trener ?? "",
         termin: selekcija.termin ?? "",
+        trener_id: selekcija.trener_id ?? "",
       });
     } else if (!isOpen) {
       setForm(empty);
@@ -60,7 +66,15 @@ export default function SelekcijaModal({ klubId, selekcija, open, onClose }: Pro
     setNapaka("");
     setLoading(true);
 
-    const payload = { klub_id: klubId, ime: form.ime, trener: form.trener || null, termin: form.termin || null };
+    // Če je izbran trener-uporabnik, shranimo tudi njegovo ime za prikaz
+    const izbraniTrener = trenerji.find((t) => t.id === form.trener_id);
+    const payload = {
+      klub_id: klubId,
+      ime: form.ime,
+      trener: izbraniTrener ? izbraniTrener.ime : (form.trener || null),
+      termin: form.termin || null,
+      trener_id: form.trener_id || null,
+    };
 
     const { error } = isEdit && selekcija
       ? await urediSelekcijo(selekcija.id, payload)
@@ -110,7 +124,25 @@ export default function SelekcijaModal({ klubId, selekcija, open, onClose }: Pro
 
           <div>
             <label className="block text-base font-semibold mb-2">Trener</label>
-            <input className="input" value={form.trener} onChange={set("trener")} placeholder="Ime in priimek trenerja" />
+            {trenerji.length > 0 ? (
+              <>
+                <select
+                  className="input"
+                  value={form.trener_id}
+                  onChange={(e) => setForm((f) => ({ ...f, trener_id: e.target.value }))}
+                >
+                  <option value="">— brez trenerja —</option>
+                  {trenerji.map((t) => (
+                    <option key={t.id} value={t.id}>{t.ime}</option>
+                  ))}
+                </select>
+                <p className="text-sm text-navy-400 dark:text-dc-200 mt-1.5">
+                  Trener bo videl le člane te selekcije.
+                </p>
+              </>
+            ) : (
+              <input className="input" value={form.trener} onChange={set("trener")} placeholder="Ime in priimek trenerja" />
+            )}
           </div>
 
           <div>

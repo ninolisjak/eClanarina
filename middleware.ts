@@ -39,38 +39,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user) {
-    // Look up role (only when needed to avoid extra DB calls on every static route)
-    if (isAuthPage || isDashboard || isPortal) {
-      const { data: profilRaw } = await supabase
-        .from("profili")
-        .select("vloga")
-        .eq("id", user.id)
-        .maybeSingle();
-      const vloga = (profilRaw as { vloga: string } | null)?.vloga ?? "admin";
-      const isClan = vloga === "clan";
-
-      // Auth page → redirect to correct home
-      if (isAuthPage) {
-        const url = request.nextUrl.clone();
-        url.pathname = isClan ? "/portal" : "/dashboard";
-        return NextResponse.redirect(url);
-      }
-
-      // Member trying to access admin dashboard → redirect to portal
-      if (isDashboard && isClan) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/portal";
-        return NextResponse.redirect(url);
-      }
-
-      // Admin trying to access member portal (except dobrodosli callback) → redirect to dashboard
-      if (isPortal && !isClan && path !== "/portal/dobrodosli") {
-        const url = request.nextUrl.clone();
-        url.pathname = "/dashboard";
-        return NextResponse.redirect(url);
-      }
-    }
+  // Logged-in user on auth page → send to dashboard (layout handles member→portal redirect)
+  if (user && isAuthPage) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    return NextResponse.redirect(url);
   }
 
   return supabaseResponse;

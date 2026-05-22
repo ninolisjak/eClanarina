@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
+import { zahtevaj } from "@/lib/auth/guard";
 import PageHeader from "@/components/PageHeader";
 import AddPlaciloModal from "@/components/AddPlaciloModal";
 import PlacilaExportButton from "@/components/PlacilaExportButton";
@@ -10,6 +11,7 @@ import { formatEUR } from "@/lib/mockData";
 import { QrCode, Send, CheckCircle2, XCircle, Wallet } from "lucide-react";
 
 export default async function PlacilaPage() {
+  await zahtevaj((d) => d.placila);
   const supabase = await createClient();
   const klubId = await getKlubId();
 

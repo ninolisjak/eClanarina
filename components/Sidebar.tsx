@@ -12,18 +12,20 @@ import {
   Settings,
   HelpCircle,
 } from "lucide-react";
+import type { Dovoljenja } from "@/lib/auth/roles";
 
 const nav = [
-  { href: "/dashboard",            label: "Domov",     icon: Home,          tour: "domov" },
-  { href: "/dashboard/clani",      label: "Člani",     icon: Users,         tour: "clani" },
-  { href: "/dashboard/placila",    label: "Plačila",   icon: CreditCard,    tour: "placila" },
-  { href: "/dashboard/sporocila",  label: "Sporočila", icon: MessageSquare, tour: "sporocila" },
-  { href: "/dashboard/selekcije",  label: "Selekcije", icon: Layers,        tour: "selekcije" },
-  { href: "/dashboard/nastavitve", label: "Nastavitve",icon: Settings,      tour: "nastavitve" },
+  { href: "/dashboard",            label: "Domov",     icon: Home,          tour: "domov",     show: (_d: Dovoljenja) => true },
+  { href: "/dashboard/clani",      label: "Člani",     icon: Users,         tour: "clani",     show: (d: Dovoljenja) => d.clani !== false },
+  { href: "/dashboard/placila",    label: "Plačila",   icon: CreditCard,    tour: "placila",   show: (d: Dovoljenja) => d.placila },
+  { href: "/dashboard/sporocila",  label: "Sporočila", icon: MessageSquare, tour: "sporocila", show: (d: Dovoljenja) => d.sporocila },
+  { href: "/dashboard/selekcije",  label: "Selekcije", icon: Layers,        tour: "selekcije", show: (d: Dovoljenja) => d.selekcije !== false },
+  { href: "/dashboard/nastavitve", label: "Nastavitve",icon: Settings,      tour: "nastavitve",show: (d: Dovoljenja) => d.nastavitve },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ perms }: { perms: Dovoljenja }) {
   const pathname = usePathname();
+  const visibleNav = nav.filter((item) => item.show(perms));
 
   return (
     <aside className="hidden lg:flex flex-col w-72 shrink-0 h-screen sticky top-0
@@ -45,7 +47,7 @@ export default function Sidebar() {
       </Link>
 
       <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
-        {nav.map((item) => {
+        {visibleNav.map((item) => {
           const active =
             item.href === "/dashboard"
               ? pathname === "/dashboard"

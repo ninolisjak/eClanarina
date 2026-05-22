@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
+import { zahtevaj } from "@/lib/auth/guard";
 import PageHeader from "@/components/PageHeader";
 import AddClanModal from "@/components/AddClanModal";
 import ClaniTable from "@/components/ClaniTable";
@@ -10,6 +11,8 @@ import ClaniImportButton from "@/components/ClaniImportButton";
 import { Users } from "lucide-react";
 
 export default async function ClaniPage() {
+  const { dovoljenja: perms } = await zahtevaj((d) => d.clani !== false);
+  const lahkoUreja = perms.clani === "uredi";
   const supabase = await createClient();
   const klubId = await getKlubId();
 
@@ -46,8 +49,8 @@ export default async function ClaniPage() {
         actions={
           <>
             <ClaniExportButton seznam={seznam} />
-            <ClaniImportButton />
-            <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} />
+            {lahkoUreja && <ClaniImportButton />}
+            {lahkoUreja && <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} />}
           </>
         }
       />
@@ -57,14 +60,18 @@ export default async function ClaniPage() {
           <div className="flex justify-center mb-4"><Users className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Še ni članov</h2>
           <p className="text-base text-slate-500 dark:text-slate-400 mb-6">
-            Kliknite "Dodaj člana" in začnite graditi evidenco vašega kluba.
+            {lahkoUreja
+              ? `Kliknite "Dodaj člana" in začnite graditi evidenco vašega kluba.`
+              : "V vaših selekcijah še ni članov."}
           </p>
-          <div className="flex justify-center">
-            <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} />
-          </div>
+          {lahkoUreja && (
+            <div className="flex justify-center">
+              <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} />
+            </div>
+          )}
         </div>
       ) : (
-        <ClaniTable seznam={seznam} selekcije={selekcije} tipi={tipi} />
+        <ClaniTable seznam={seznam} selekcije={selekcije} tipi={tipi} lahkoUreja={lahkoUreja} />
       )}
     </div>
   );

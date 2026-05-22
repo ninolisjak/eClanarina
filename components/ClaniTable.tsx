@@ -30,6 +30,7 @@ interface Props {
   seznam: Clan[];
   selekcije: Option[];
   tipi: Option[];
+  lahkoUreja?: boolean;
 }
 
 type SortKey = "ime" | "selekcija" | "tip" | "status" | "datum_vpisa";
@@ -42,7 +43,7 @@ function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; s
     : <ChevronDown className="w-3.5 h-3.5" />;
 }
 
-export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
+export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true }: Props) {
   const [editClan, setEditClan] = useState<Clan | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -147,15 +148,17 @@ export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
           <table className="w-full">
             <thead className="bg-navy-50 dark:bg-dc-700">
               <tr>
-                <th className="table-th w-10">
-                  <input
-                    type="checkbox"
-                    checked={allChecked}
-                    ref={(el) => { if (el) el.indeterminate = someChecked; }}
-                    onChange={toggleAll}
-                    className="w-4 h-4 rounded accent-brand-500 cursor-pointer"
-                  />
-                </th>
+                {lahkoUreja && (
+                  <th className="table-th w-10">
+                    <input
+                      type="checkbox"
+                      checked={allChecked}
+                      ref={(el) => { if (el) el.indeterminate = someChecked; }}
+                      onChange={toggleAll}
+                      className="w-4 h-4 rounded accent-brand-500 cursor-pointer"
+                    />
+                  </th>
+                )}
                 <th className="table-th">
                   <button onClick={() => toggleSort("ime")} className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition">
                     Ime in priimek <SortIcon col="ime" sortKey={sortKey} sortDir={sortDir} />
@@ -182,30 +185,33 @@ export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
                     Vpisan <SortIcon col="datum_vpisa" sortKey={sortKey} sortDir={sortDir} />
                   </button>
                 </th>
-                <th className="table-th w-10" title="Portal">Portal</th>
-                <th className="table-th w-10"></th>
+                {lahkoUreja && <th className="table-th w-10" title="Portal">Portal</th>}
+                {lahkoUreja && <th className="table-th w-10"></th>}
               </tr>
             </thead>
             <tbody>
               {filtriran.map((m) => (
                 <tr
                   key={m.id}
-                  className={`transition cursor-pointer
+                  className={`transition
+                    ${lahkoUreja ? "cursor-pointer" : ""}
                     hover:bg-navy-50 dark:hover:bg-dc-400/40
                     ${selected.has(m.id)
                       ? "bg-brand-50 dark:bg-brand-500/10"
                       : ""
                     }`}
-                  onClick={() => toggleOne(m.id)}
+                  onClick={() => { if (lahkoUreja) toggleOne(m.id); }}
                 >
-                  <td className="table-td" onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
-                      checked={selected.has(m.id)}
-                      onChange={() => toggleOne(m.id)}
-                      className="w-4 h-4 rounded accent-brand-500 cursor-pointer"
-                    />
-                  </td>
+                  {lahkoUreja && (
+                    <td className="table-td" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={selected.has(m.id)}
+                        onChange={() => toggleOne(m.id)}
+                        className="w-4 h-4 rounded accent-brand-500 cursor-pointer"
+                      />
+                    </td>
+                  )}
                   <td className="table-td">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full grid place-items-center text-base font-semibold
@@ -226,24 +232,28 @@ export default function ClaniTable({ seznam, selekcije, tipi }: Props) {
                   <td className="table-td text-navy-500 dark:text-dc-200">{m.tipi_clanarin?.ime ?? "—"}</td>
                   <td className="table-td"><StatusBadge status={m.status} /></td>
                   <td className="table-td text-navy-500 dark:text-dc-200">{formatDate(m.datum_vpisa)}</td>
-                  <td className="table-td" onClick={(e) => e.stopPropagation()}>
-                    <PovabicClanaButton
-                      clanId={m.id}
-                      email={m.email}
-                      userIdLinked={!!m.user_id}
-                    />
-                  </td>
-                  <td className="table-td" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      onClick={() => setEditClan(m)}
-                      className="p-2 rounded-lg transition
-                                 text-navy-400 hover:text-brand-600 hover:bg-navy-100
-                                 dark:text-dc-200 dark:hover:text-brand-400 dark:hover:bg-dc-400"
-                      title="Uredi"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                  </td>
+                  {lahkoUreja && (
+                    <td className="table-td" onClick={(e) => e.stopPropagation()}>
+                      <PovabicClanaButton
+                        clanId={m.id}
+                        email={m.email}
+                        userIdLinked={!!m.user_id}
+                      />
+                    </td>
+                  )}
+                  {lahkoUreja && (
+                    <td className="table-td" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        onClick={() => setEditClan(m)}
+                        className="p-2 rounded-lg transition
+                                   text-navy-400 hover:text-brand-600 hover:bg-navy-100
+                                   dark:text-dc-200 dark:hover:text-brand-400 dark:hover:bg-dc-400"
+                        title="Uredi"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -11,18 +11,22 @@ interface Selekcija {
   ime: string;
   trener: string | null;
   termin: string | null;
+  trener_id?: string | null;
 }
+
+interface Trener { id: string; ime: string; }
 
 interface Props {
   klubId: string;
   selekcija: Selekcija;
+  trenerji?: Trener[];
   /** Visual variant. "icons" = compact icon buttons (for cards). "buttons" = labeled buttons (for detail header). */
   variant?: "icons" | "buttons";
   /** Where to navigate after successful delete. If omitted, only refreshes. */
   redirectOnDelete?: string;
 }
 
-export default function SelekcijaActions({ klubId, selekcija, variant = "icons", redirectOnDelete }: Props) {
+export default function SelekcijaActions({ klubId, selekcija, trenerji = [], variant = "icons", redirectOnDelete }: Props) {
   const router = useRouter();
   const [editOpen, setEditOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -62,6 +66,7 @@ export default function SelekcijaActions({ klubId, selekcija, variant = "icons",
         <SelekcijaModal
           klubId={klubId}
           selekcija={selekcija}
+          trenerji={trenerji}
           open={editOpen}
           onClose={() => setEditOpen(false)}
         />

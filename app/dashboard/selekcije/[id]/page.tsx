@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
+import { zahtevaj } from "@/lib/auth/guard";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
@@ -12,10 +13,13 @@ import { ArrowLeft, UserCog, Clock, Users } from "lucide-react";
 
 export default async function SelekcijaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const { dovoljenja: perms } = await zahtevaj((d) => d.selekcije !== false);
+  const lahkoUreja = perms.selekcije === "uredi";
   const supabase = await createClient();
   const klubId = await getKlubId();
 
-  type SelekcijaRow = { id: string; ime: string; trener: string | null; termin: string | null; };
+  type SelekcijaRow = { id: string; ime: string; trener: string | null; termin: string | null; trener_id: string | null; };
+  type TrenerRow = { id: string; ime: string | null; priimek: string | null };
   type ClanRow = {
     id: string; ime: string; priimek: string; email: string | null;
     telefon: string | null; datum_rojstva: string | null; status: string;
@@ -26,8 +30,8 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
   };
   type OptionRow = { id: string; ime: string };
 
-  const [{ data: selekcijaRaw }, { data: claniRaw }, { data: selekcijeRaw }, { data: tipiRaw }] = await Promise.all([
-    supabase.from("selekcije").select("id, ime, trener, termin").eq("id", id).eq("klub_id", klubId).maybeSingle(),
+  const [{ data: selekcijaRaw }, { data: claniRaw }, { data: selekcijeRaw }, { data: tipiRaw }, { data: trenerjiRaw }] = await Promise.all([
+    supabase.from("selekcije").select("id, ime, trener, termin, trener_id").eq("id", id).eq("klub_id", klubId).maybeSingle(),
     supabase
       .from("clani")
       .select("id, ime, priimek, email, telefon, datum_rojstva, status, datum_vpisa, selekcija_id, tip_clanarine_id, user_id, selekcije(ime), tipi_clanarin(ime, cena)")
@@ -36,6 +40,7 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
       .order("priimek"),
     supabase.from("selekcije").select("id, ime").eq("klub_id", klubId).order("ime"),
     supabase.from("tipi_clanarin").select("id, ime").eq("klub_id", klubId).order("ime"),
+    supabase.from("profili").select("id, ime, priimek").eq("klub_id", klubId).eq("vloga", "trener"),
   ]);
 
   if (!selekcijaRaw) notFound();
@@ -44,6 +49,10 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
   const seznam = (claniRaw ?? []) as unknown as ClanRow[];
   const selekcije = (selekcijeRaw ?? []) as unknown as OptionRow[];
   const tipi = (tipiRaw ?? []) as unknown as OptionRow[];
+  const trenerji = ((trenerjiRaw ?? []) as unknown as TrenerRow[]).map((t) => ({
+    id: t.id,
+    ime: [t.ime, t.priimek].filter(Boolean).join(" ") || "Neimenovan trener",
+  }));
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -61,15 +70,18 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
         title={selekcija.ime}
         description={`${seznam.length} ${seznam.length === 1 ? "član" : "članov"}`}
         actions={
-          <div className="flex gap-2 flex-wrap">
-            <SelekcijaActions
-              klubId={klubId}
-              selekcija={selekcija}
-              variant="buttons"
-              redirectOnDelete="/dashboard/selekcije"
-            />
-            <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} defaultSelekcijaId={id} />
-          </div>
+          lahkoUreja ? (
+            <div className="flex gap-2 flex-wrap">
+              <SelekcijaActions
+                klubId={klubId}
+                selekcija={selekcija}
+                trenerji={trenerji}
+                variant="buttons"
+                redirectOnDelete="/dashboard/selekcije"
+              />
+              <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} defaultSelekcijaId={id} />
+            </div>
+          ) : undefined
         }
       />
 
@@ -93,14 +105,16 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
           <div className="flex justify-center mb-4"><Users className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Ni članov v tej selekciji</h2>
           <p className="text-base text-slate-500 dark:text-slate-400 mb-6">
-            Dodajte člane ali jih prenesite sem iz strani Člani.
+            {lahkoUreja ? "Dodajte člane ali jih prenesite sem iz strani Člani." : "V tej selekciji še ni članov."}
           </p>
-          <div className="flex justify-center">
-            <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} defaultSelekcijaId={id} />
-          </div>
+          {lahkoUreja && (
+            <div className="flex justify-center">
+              <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} defaultSelekcijaId={id} />
+            </div>
+          )}
         </div>
       ) : (
-        <ClaniTable seznam={seznam} selekcije={selekcije} tipi={tipi} />
+        <ClaniTable seznam={seznam} selekcije={selekcije} tipi={tipi} lahkoUreja={lahkoUreja} />
       )}
     </div>
   );

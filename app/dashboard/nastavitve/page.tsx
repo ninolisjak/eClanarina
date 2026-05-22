@@ -2,14 +2,18 @@ export const dynamic = "force-dynamic";
 
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
+import { zahtevaj } from "@/lib/auth/guard";
 import PageHeader from "@/components/PageHeader";
 import NastavitveForm from "@/components/NastavitveForm";
 import TipiClanarinManager from "@/components/TipiClanarinManager";
 import OpomnikiNastavitve from "@/components/OpomnikiNastavitve";
+import OsebjeManager from "@/components/OsebjeManager";
 
 export default async function NastavitvePage() {
+  await zahtevaj((d) => d.nastavitve);
   const supabase = await createClient();
   const klubId = await getKlubId();
+  const { data: { user } } = await supabase.auth.getUser();
 
   type Klub = {
     id: string; ime: string;
@@ -28,15 +32,19 @@ export default async function NastavitvePage() {
     predmet: string; besedilo: string;
   };
 
-  const [{ data: klubRaw }, { data: tipiRaw }, { data: opomnikiRaw }] = await Promise.all([
+  type Oseba = { id: string; ime: string | null; priimek: string | null; vloga: string };
+
+  const [{ data: klubRaw }, { data: tipiRaw }, { data: opomnikiRaw }, { data: osebjeRaw }] = await Promise.all([
     supabase.from("klubi").select("*").eq("id", klubId).maybeSingle(),
     supabase.from("tipi_clanarin").select("id, ime, cena, obdobje, opis").eq("klub_id", klubId).order("ime"),
     supabase.from("opomniki_nastavitve").select("aktiven, dni_pred, poslji_zapadle, predmet, besedilo").eq("klub_id", klubId).maybeSingle(),
+    supabase.from("profili").select("id, ime, priimek, vloga").eq("klub_id", klubId).order("vloga"),
   ]);
 
   const klub      = klubRaw as Klub | null;
   const tipi      = (tipiRaw ?? []) as unknown as Tip[];
   const opomniki  = opomnikiRaw as OpomnikiNav | null;
+  const osebje    = (osebjeRaw ?? []) as unknown as Oseba[];
 
   if (!klub) {
     return (
@@ -56,6 +64,7 @@ export default async function NastavitvePage() {
         description="Podatki o klubu, plačilne informacije in tipi članarin."
       />
       <NastavitveForm klub={klub} />
+      <OsebjeManager osebje={osebje} trenutniId={user?.id ?? ""} />
       <TipiClanarinManager klubId={klubId} tipi={tipi} />
       <OpomnikiNastavitve klubId={klubId} nastavitve={opomniki} />
     </div>

@@ -8,9 +8,10 @@ interface Props {
   imeKluba: string;
   imeUporabnika: string;
   inicialke: string;
+  vlogaLabel?: string;
 }
 
-export default function Topbar({ imeKluba, imeUporabnika, inicialke }: Props) {
+export default function Topbar({ imeKluba, imeUporabnika, inicialke, vlogaLabel }: Props) {
   return (
     <header className="sticky top-0 z-20
                        bg-white/90 backdrop-blur border-b border-navy-100
@@ -37,7 +38,9 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke }: Props) {
         >
           <div className="text-right hidden sm:block">
             <div className="text-base font-semibold text-navy-900 dark:text-dc-50">{imeKluba}</div>
-            <div className="text-sm text-navy-400 dark:text-dc-200">{imeUporabnika}</div>
+            <div className="text-sm text-navy-400 dark:text-dc-200">
+              {imeUporabnika}{vlogaLabel ? ` · ${vlogaLabel}` : ""}
+            </div>
           </div>
           <div className="w-11 h-11 rounded-full bg-gradient-to-br from-brand-500 to-brand-700
                           text-white grid place-items-center text-base font-semibold">

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
+import { zahtevaj } from "@/lib/auth/guard";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import SelekcijaModal from "@/components/SelekcijaModal";
@@ -9,28 +10,38 @@ import SelekcijaActions from "@/components/SelekcijaActions";
 import { Users, Clock, UserCog, Layers, ChevronRight } from "lucide-react";
 
 export default async function SelekcijePage() {
+  const { dovoljenja: perms } = await zahtevaj((d) => d.selekcije !== false);
+  const lahkoUreja = perms.selekcije === "uredi";
   const supabase = await createClient();
   const klubId = await getKlubId();
 
   type SelekcijaRow = {
-    id: string; ime: string; trener: string | null; termin: string | null;
+    id: string; ime: string; trener: string | null; termin: string | null; trener_id: string | null;
     clani: { count: number }[];
   };
+  type TrenerRow = { id: string; ime: string | null; priimek: string | null };
 
-  const { data: selekcijeRaw } = await supabase
-    .from("selekcije")
-    .select("id, ime, trener, termin, clani(count)")
-    .eq("klub_id", klubId)
-    .order("ime");
+  const [{ data: selekcijeRaw }, { data: trenerjiRaw }] = await Promise.all([
+    supabase
+      .from("selekcije")
+      .select("id, ime, trener, termin, trener_id, clani(count)")
+      .eq("klub_id", klubId)
+      .order("ime"),
+    supabase.from("profili").select("id, ime, priimek").eq("klub_id", klubId).eq("vloga", "trener"),
+  ]);
 
   const selekcije = (selekcijeRaw ?? []) as unknown as SelekcijaRow[];
+  const trenerji = ((trenerjiRaw ?? []) as unknown as TrenerRow[]).map((t) => ({
+    id: t.id,
+    ime: [t.ime, t.priimek].filter(Boolean).join(" ") || "Neimenovan trener",
+  }));
 
   return (
     <div className="max-w-6xl mx-auto">
       <PageHeader
         title="Selekcije"
         description="Skupine in selekcije v vašem klubu – trenerji, termini in člani."
-        actions={<SelekcijaModal klubId={klubId} />}
+        actions={lahkoUreja ? <SelekcijaModal klubId={klubId} trenerji={trenerji} /> : undefined}
       />
 
       {selekcije.length === 0 ? (
@@ -41,9 +52,11 @@ export default async function SelekcijePage() {
             Selekcije so skupine vašega kluba (npr. U13, U15, Veterani).
             Ustvarite jih in nato vanje razporedite člane.
           </p>
-          <div className="flex justify-center">
-            <SelekcijaModal klubId={klubId} />
-          </div>
+          {lahkoUreja && (
+            <div className="flex justify-center">
+              <SelekcijaModal klubId={klubId} trenerji={trenerji} />
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
@@ -66,7 +79,7 @@ export default async function SelekcijePage() {
                   </Link>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="badge badge-info">{steviloClanov}</span>
-                    <SelekcijaActions klubId={klubId} selekcija={s} />
+                    {lahkoUreja && <SelekcijaActions klubId={klubId} selekcija={s} trenerji={trenerji} />}
                   </div>
                 </div>
 

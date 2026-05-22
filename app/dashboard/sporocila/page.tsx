@@ -2,10 +2,12 @@ export const dynamic = "force-dynamic";
 
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
+import { zahtevaj } from "@/lib/auth/guard";
 import PageHeader from "@/components/PageHeader";
 import SporociloForm from "@/components/SporociloForm";
 
 export default async function SporocilaPage() {
+  await zahtevaj((d) => d.sporocila);
   const supabase = await createClient();
   const klubId = await getKlubId();
 

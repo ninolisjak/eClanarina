@@ -8,6 +8,7 @@ interface SelekcijaPayload {
   ime: string;
   trener: string | null;
   termin: string | null;
+  trener_id?: string | null;
 }
 
 export async function ustvariSelekcijo(payload: SelekcijaPayload) {
