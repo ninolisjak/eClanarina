@@ -9,47 +9,47 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Primary brand — #1479FF
+        // Brand accent — dusty rose #a85070 (3rd swatch)
         brand: {
-          50:  "#e8f0ff",
-          100: "#cfe3ff",
-          200: "#a3c5ff",
-          300: "#6ea3ff",
-          400: "#3d83ff",
-          500: "#1479ff",
-          600: "#0062e0",
-          700: "#004cba",
-          800: "#003d96",
-          900: "#003280",
-          950: "#001c4d",
+          50:  "#fdf0f4",
+          100: "#fad8e8",
+          200: "#f5b0d0",
+          300: "#ed88b5",
+          400: "#d96098",
+          500: "#a85070",  // ← exact swatch
+          600: "#8d3a5a",
+          700: "#722848",
+          800: "#571838",
+          900: "#3e0c28",
+          950: "#250416",
         },
-        // Dark navy — #193B68 (text & structure in light mode)
+        // Plum — dark plum #2d1f45 (light mode text & structure)
         navy: {
-          50:  "#f0f5ff",
-          100: "#dce8fa",
-          200: "#b9d1f5",
-          300: "#8bb1ec",
-          400: "#5b8de0",
-          500: "#366dcf",
-          600: "#2554b8",
-          700: "#1e4499",
-          800: "#1c3a7e",
-          900: "#193b68",
-          950: "#0f2244",
+          50:  "#f5f0fc",
+          100: "#e8d8f8",
+          200: "#d4b5f0",
+          300: "#bc90e5",
+          400: "#9f6cd6",
+          500: "#8048c4",
+          600: "#6530b0",
+          700: "#4e1e9a",
+          800: "#3a1080",
+          900: "#2d0c68",
+          950: "#1a0640",
         },
-        // Discord dark surfaces
+        // Dark plum surfaces — dark mode (purple palette)
         dc: {
-          50:  "#f2f3f5",  // text primary
-          100: "#b5bac1",  // text secondary
-          200: "#80848e",  // text muted
-          300: "#4e5058",
-          400: "#404249",  // hover
-          500: "#383a40",  // card / elevated
-          600: "#313338",  // main content bg
-          700: "#2b2d31",  // sidebar / topbar
-          800: "#232428",
-          900: "#1e1f22",  // darkest / inputs
-          950: "#17181c",
+          50:  "#f0e8f8",  // text primary  (white with lavender tint)
+          100: "#c49cc4",  // text secondary (lavender swatch #1)
+          200: "#8b7a8b",  // text muted     (mauve-gray swatch #2)
+          300: "#5c4870",
+          400: "#4a3860",  // hover
+          500: "#3d2b4a",  // card / elevated (medium dark swatch #4)
+          600: "#2d2040",  // main content bg
+          700: "#1e1428",  // sidebar / topbar (very dark swatch #5)
+          800: "#150e20",
+          900: "#0f0c18",  // darkest / inputs (near-black swatch #6)
+          950: "#080510",
         },
       },
       fontFamily: {
@@ -60,8 +60,8 @@ const config: Config = {
         lg:   ["1.1875rem", { lineHeight: "1.6" }],
       },
       boxShadow: {
-        card:      "0 1px 2px 0 rgb(0 0 0 / 0.05), 0 1px 4px 0 rgb(0 0 0 / 0.08)",
-        "card-dc": "0 2px 8px 0 rgb(0 0 0 / 0.35)",
+        card:      "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 5px 0 rgb(0 0 0 / 0.08)",
+        "card-dc": "0 2px 12px 0 rgb(0 0 0 / 0.4)",
       },
     },
   },

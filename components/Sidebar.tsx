@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import {
@@ -35,15 +34,9 @@ export default function Sidebar() {
         className="flex items-center gap-3 px-6 py-5
                    border-b border-navy-100 dark:border-dc-900"
       >
-        <div className="w-14 h-14 rounded-xl bg-navy-900 dark:bg-dc-900 shrink-0 overflow-hidden flex items-center justify-center">
-          <Image
-            src="/logo.png"
-            alt="eClanarina"
-            width={120}
-            height={120}
-            priority
-            style={{ width: "90px", height: "90px", display: "block" }}
-          />
+        <div className="w-14 h-14 rounded-xl bg-navy-900 dark:bg-dc-900 shrink-0 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="eClanarina" className="w-full h-full object-cover" />
         </div>
         <div>
           <div className="text-lg font-bold text-navy-900 dark:text-dc-50">eClanarina</div>
