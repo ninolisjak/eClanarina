@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, FileSpreadsheet, AlertCircle, CheckCircle2 } from "lucide-react";
-import * as XLSX from "@e965/xlsx";
+import * as XLSX from "xlsx";
 import Modal from "./Modal";
 import { uvozClane, type ClanImportRow } from "@/app/actions/clani";
 

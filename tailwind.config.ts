@@ -9,47 +9,47 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Primary brand — #1479FF
+        // Brand accent — vibrant green
         brand: {
-          50:  "#e8f0ff",
-          100: "#cfe3ff",
-          200: "#a3c5ff",
-          300: "#6ea3ff",
-          400: "#3d83ff",
-          500: "#1479ff",
-          600: "#0062e0",
-          700: "#004cba",
-          800: "#003d96",
-          900: "#003280",
-          950: "#001c4d",
+          50:  "#f0fdf4",
+          100: "#dcfce7",
+          200: "#bbf7d0",
+          300: "#86efac",
+          400: "#4ade80",
+          500: "#22c55e",
+          600: "#16a34a",
+          700: "#15803d",
+          800: "#166534",
+          900: "#14532d",
+          950: "#052e16",
         },
-        // Dark navy — #193B68 (text & structure in light mode)
+        // Dark forest green — light mode text & structure
         navy: {
-          50:  "#f0f5ff",
-          100: "#dce8fa",
-          200: "#b9d1f5",
-          300: "#8bb1ec",
-          400: "#5b8de0",
-          500: "#366dcf",
-          600: "#2554b8",
-          700: "#1e4499",
-          800: "#1c3a7e",
-          900: "#193b68",
-          950: "#0f2244",
+          50:  "#f0faf2",
+          100: "#d8f0de",
+          200: "#b0e0bc",
+          300: "#7dc898",
+          400: "#4aad72",
+          500: "#2d9155",
+          600: "#1e7540",
+          700: "#165c30",
+          800: "#104822",
+          900: "#0b3318",
+          950: "#061f0e",
         },
-        // Discord dark surfaces
+        // Dark green surfaces — dark mode
         dc: {
-          50:  "#f2f3f5",  // text primary
-          100: "#b5bac1",  // text secondary
-          200: "#80848e",  // text muted
-          300: "#4e5058",
-          400: "#404249",  // hover
-          500: "#383a40",  // card / elevated
-          600: "#313338",  // main content bg
-          700: "#2b2d31",  // sidebar / topbar
-          800: "#232428",
-          900: "#1e1f22",  // darkest / inputs
-          950: "#17181c",
+          50:  "#e8f5e8",  // text primary  (white with green tint)
+          100: "#a8c8a8",  // text secondary (muted green)
+          200: "#6b8b6b",  // text muted
+          300: "#3d5c3d",
+          400: "#2a4030",  // hover
+          500: "#1e3025",  // card / elevated
+          600: "#17261c",  // main content bg
+          700: "#111c15",  // sidebar / topbar
+          800: "#0c1410",
+          900: "#080d09",  // darkest / inputs
+          950: "#040705",
         },
       },
       fontFamily: {
@@ -60,8 +60,8 @@ const config: Config = {
         lg:   ["1.1875rem", { lineHeight: "1.6" }],
       },
       boxShadow: {
-        card:      "0 1px 2px 0 rgb(0 0 0 / 0.05), 0 1px 4px 0 rgb(0 0 0 / 0.08)",
-        "card-dc": "0 2px 8px 0 rgb(0 0 0 / 0.35)",
+        card:      "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 5px 0 rgb(0 0 0 / 0.08)",
+        "card-dc": "0 2px 12px 0 rgb(0 0 0 / 0.4)",
       },
     },
   },

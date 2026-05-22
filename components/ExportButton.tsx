@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, FileSpreadsheet, FileText, ChevronDown } from "lucide-react";
-import * as XLSX from "@e965/xlsx";
+import * as XLSX from "xlsx";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 

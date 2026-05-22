@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import {
@@ -15,12 +14,12 @@ import {
 } from "lucide-react";
 
 const nav = [
-  { href: "/dashboard",            label: "Domov",     icon: Home },
-  { href: "/dashboard/clani",      label: "Člani",     icon: Users },
-  { href: "/dashboard/placila",    label: "Plačila",   icon: CreditCard },
-  { href: "/dashboard/sporocila",  label: "Sporočila", icon: MessageSquare },
-  { href: "/dashboard/selekcije",  label: "Selekcije", icon: Layers },
-  { href: "/dashboard/nastavitve", label: "Nastavitve",icon: Settings },
+  { href: "/dashboard",            label: "Domov",     icon: Home,          tour: "domov" },
+  { href: "/dashboard/clani",      label: "Člani",     icon: Users,         tour: "clani" },
+  { href: "/dashboard/placila",    label: "Plačila",   icon: CreditCard,    tour: "placila" },
+  { href: "/dashboard/sporocila",  label: "Sporočila", icon: MessageSquare, tour: "sporocila" },
+  { href: "/dashboard/selekcije",  label: "Selekcije", icon: Layers,        tour: "selekcije" },
+  { href: "/dashboard/nastavitve", label: "Nastavitve",icon: Settings,      tour: "nastavitve" },
 ];
 
 export default function Sidebar() {
@@ -35,14 +34,10 @@ export default function Sidebar() {
         className="flex items-center gap-3 px-6 py-5
                    border-b border-navy-100 dark:border-dc-900"
       >
-        <Image
-          src="/eclanarina_logo_nobg.png"
-          alt="eClanarina"
-          width={90}
-          height={90}
-          priority
-          className="w-30 h-30 object-contain shrink-0"
-        />
+        <div className="w-14 h-14 rounded-xl bg-navy-900 dark:bg-dc-900 shrink-0 overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/eclanarina_logo_nobg.png" alt="eClanarina" className="w-full h-full object-cover" />
+        </div>
         <div>
           <div className="text-lg font-bold text-navy-900 dark:text-dc-50">eClanarina</div>
           <div className="text-xs text-navy-400 dark:text-dc-200">Vaš klub na enem mestu</div>
@@ -60,6 +55,7 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              data-tour={item.tour}
               className={clsx(
                 "flex items-center gap-4 px-4 py-3.5 rounded-xl text-lg font-medium transition",
                 active
@@ -82,15 +78,16 @@ export default function Sidebar() {
       </nav>
 
       <div className="p-4 border-t border-navy-100 dark:border-dc-900">
-        <a
-          href="#pomoc"
-          className="flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("eclanarina:start-tour"))}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium
                      text-navy-600 hover:bg-navy-50
                      dark:text-dc-100 dark:hover:bg-dc-500 transition"
         >
           <HelpCircle className="w-5 h-5 text-navy-400 dark:text-dc-200" />
-          Potrebujem pomoč
-        </a>
+          Vodič po aplikaciji
+        </button>
       </div>
     </aside>
   );

@@ -28,6 +28,7 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke }: Props) {
 
         <Link
           href="/dashboard/profil"
+          data-tour="profil"
           className="flex items-center gap-3 pl-4 py-1.5 pr-2 -mr-2 rounded-xl transition
                      border-l border-navy-100 dark:border-dc-900
                      hover:bg-navy-50 dark:hover:bg-dc-500
