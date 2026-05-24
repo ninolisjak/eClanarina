@@ -43,3 +43,25 @@ export async function uvozClane(rows: ClanImportRow[]): Promise<{ uvozenih: numb
   revalidatePath("/dashboard/clani");
   return { uvozenih: payload.length, napake };
 }
+
+export async function odstraniClana(clanId: string): Promise<{ napaka?: string }> {
+  const supabase = await createClient();
+  const klubId = await getKlubId();
+
+  // Verify the member belongs to this club before deleting
+  const { data: clan } = await supabase
+    .from("clani")
+    .select("id")
+    .eq("id", clanId)
+    .eq("klub_id", klubId)
+    .single();
+
+  if (!clan) return { napaka: "Član ne obstaja ali nimate dostopa." };
+
+  const { error } = await supabase.from("clani").delete().eq("id", clanId);
+
+  if (error) return { napaka: error.message };
+
+  revalidatePath("/dashboard/clani");
+  return {};
+}

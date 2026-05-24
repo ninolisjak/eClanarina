@@ -5,8 +5,9 @@ import StatusBadge from "./StatusBadge";
 import EditClanModal from "./EditClanModal";
 import BulkEditModal from "./BulkEditModal";
 import { formatDate } from "@/lib/mockData";
-import { Pencil, Users, Search, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+import { Pencil, Trash2, Users, Search, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
 import PovabicClanaButton from "./PovabičlanaButton";
+import { odstraniClana } from "@/app/actions/clani";
 
 interface Option { id: string; ime: string; }
 
@@ -45,12 +46,27 @@ function SortIcon({ col, sortKey, sortDir }: { col: SortKey; sortKey: SortKey; s
 
 export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true }: Props) {
   const [editClan, setEditClan] = useState<Clan | null>(null);
+  const [deleteClan, setDeleteClan] = useState<Clan | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkOpen, setBulkOpen] = useState(false);
   const [iskanje, setIskanje] = useState("");
   const [filterStatus, setFilterStatus] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("ime");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
+
+  const handleDelete = async () => {
+    if (!deleteClan) return;
+    setDeleting(true);
+    const res = await odstraniClana(deleteClan.id);
+    setDeleting(false);
+    if (res.napaka) {
+      alert(res.napaka);
+    } else {
+      setDeleteClan(null);
+      setSelected(prev => { const n = new Set(prev); n.delete(deleteClan.id); return n; });
+    }
+  };
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) {
@@ -243,15 +259,26 @@ export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true 
                   )}
                   {lahkoUreja && (
                     <td className="table-td" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        onClick={() => setEditClan(m)}
-                        className="p-2 rounded-lg transition
-                                   text-navy-400 hover:text-brand-600 hover:bg-navy-100
-                                   dark:text-dc-200 dark:hover:text-brand-400 dark:hover:bg-dc-400"
-                        title="Uredi"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setEditClan(m)}
+                          className="p-2 rounded-lg transition
+                                     text-navy-400 hover:text-brand-600 hover:bg-navy-100
+                                     dark:text-dc-200 dark:hover:text-brand-400 dark:hover:bg-dc-400"
+                          title="Uredi"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteClan(m)}
+                          className="p-2 rounded-lg transition
+                                     text-navy-400 hover:text-red-600 hover:bg-red-50
+                                     dark:text-dc-200 dark:hover:text-red-400 dark:hover:bg-red-500/10"
+                          title="Odstrani"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   )}
                 </tr>
@@ -277,6 +304,42 @@ export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true 
         defaultSelekcija={selected.size === 1 ? (seznam.find(m => selected.has(m.id))?.selekcija_id ?? "") : undefined}
         defaultTip={selected.size === 1 ? (seznam.find(m => selected.has(m.id))?.tip_clanarine_id ?? "") : undefined}
       />
+
+      {deleteClan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+          <div className="bg-white dark:bg-dc-600 rounded-2xl shadow-xl border border-gray-200 dark:border-dc-400 w-full max-w-sm p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-500/15 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5 text-red-600 dark:text-red-400" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900 dark:text-white">Odstrani člana</h3>
+                <p className="text-sm text-gray-500 dark:text-dc-200">To dejanje je nepovrntljivo.</p>
+              </div>
+            </div>
+            <p className="text-sm text-gray-600 dark:text-dc-100 mb-6">
+              Ali res želite odstraniti <strong>{deleteClan.ime} {deleteClan.priimek}</strong>?
+              Skupaj z njim bodo izbrisani vsi povezani računi in plačila.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteClan(null)}
+                disabled={deleting}
+                className="flex-1 btn-secondary py-2 text-sm"
+              >
+                Prekliči
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="flex-1 py-2 px-4 rounded-xl font-semibold text-sm text-white bg-red-500 hover:bg-red-600 disabled:opacity-50 transition"
+              >
+                {deleting ? "Odstranjujem…" : "Odstrani"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
