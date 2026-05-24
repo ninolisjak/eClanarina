@@ -1,5 +1,22 @@
 import type { Config } from "tailwindcss";
 
+// Brand & accent palettes are driven by CSS variables (--brand-h/s, --accent-h/s)
+// so each club can pick its own primary + secondary color in Settings.
+// Defaults (neutral slate) live in app/globals.css.
+const hslPalette = (h: string, s: string) => ({
+  50:  `hsl(var(${h}) var(${s}) 97% / <alpha-value>)`,
+  100: `hsl(var(${h}) var(${s}) 94% / <alpha-value>)`,
+  200: `hsl(var(${h}) var(${s}) 86% / <alpha-value>)`,
+  300: `hsl(var(${h}) var(${s}) 75% / <alpha-value>)`,
+  400: `hsl(var(${h}) var(${s}) 60% / <alpha-value>)`,
+  500: `hsl(var(${h}) var(${s}) 47% / <alpha-value>)`,
+  600: `hsl(var(${h}) var(${s}) 39% / <alpha-value>)`,
+  700: `hsl(var(${h}) var(${s}) 31% / <alpha-value>)`,
+  800: `hsl(var(${h}) var(${s}) 25% / <alpha-value>)`,
+  900: `hsl(var(${h}) var(${s}) 19% / <alpha-value>)`,
+  950: `hsl(var(${h}) var(${s}) 12% / <alpha-value>)`,
+});
+
 const config: Config = {
   darkMode: "class",
   content: [
@@ -9,47 +26,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Brand accent — vibrant green
-        brand: {
-          50:  "#f0fdf4",
-          100: "#dcfce7",
-          200: "#bbf7d0",
-          300: "#86efac",
-          400: "#4ade80",
-          500: "#22c55e",
-          600: "#16a34a",
-          700: "#15803d",
-          800: "#166534",
-          900: "#14532d",
-          950: "#052e16",
-        },
-        // Dark forest green — light mode text & structure
+        // Primary club color — buttons, focus rings, active states
+        brand:  hslPalette("--brand-h",  "--brand-s"),
+        // Secondary club color — gradient companions, accent highlights
+        accent: hslPalette("--accent-h", "--accent-s"),
+        // Neutral slate — light mode surfaces, text, borders.
+        // Keeping the "navy" name for codebase compatibility; the values are
+        // now true neutrals so the club's chosen brand color is the only
+        // splash of color on a calm canvas.
         navy: {
-          50:  "#f0faf2",
-          100: "#d8f0de",
-          200: "#b0e0bc",
-          300: "#7dc898",
-          400: "#4aad72",
-          500: "#2d9155",
-          600: "#1e7540",
-          700: "#165c30",
-          800: "#104822",
-          900: "#0b3318",
-          950: "#061f0e",
+          50:  "#f8fafc",
+          100: "#f1f5f9",
+          200: "#e2e8f0",
+          300: "#cbd5e1",
+          400: "#94a3b8",
+          500: "#64748b",
+          600: "#475569",
+          700: "#334155",
+          800: "#1e293b",
+          900: "#0f172a",
+          950: "#020617",
         },
-        // Dark green surfaces — dark mode
+        // Modern dark slate — dark mode surfaces (Linear/Vercel-style).
+        // Indexed so 50 is lightest (text) and 950 is darkest.
         dc: {
-          50:  "#e8f5e8",  // text primary  (white with green tint)
-          100: "#a8c8a8",  // text secondary (muted green)
-          200: "#6b8b6b",  // text muted
-          300: "#3d5c3d",
-          400: "#2a4030",  // hover
-          500: "#1e3025",  // card / elevated
-          600: "#17261c",  // main content bg
-          700: "#111c15",  // sidebar / topbar
-          800: "#0c1410",
-          900: "#080d09",  // darkest / inputs
-          950: "#040705",
+          50:  "#f1f5f9",  // text primary
+          100: "#cbd5e1",  // text secondary
+          200: "#94a3b8",  // text muted
+          300: "#64748b",
+          400: "#1e293b",  // hover
+          500: "#172033",  // card / elevated
+          600: "#0f172a",  // main bg
+          700: "#0b1226",  // sidebar / topbar
+          800: "#080e1f",
+          900: "#050816",  // inputs (darkest visible)
+          950: "#020308",
         },
       },
       fontFamily: {

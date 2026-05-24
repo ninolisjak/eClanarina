@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import Sidebar from "@/components/Sidebar";
 import Topbar from "@/components/Topbar";
 import WalkthroughGuide from "@/components/WalkthroughGuide";
+import ClubThemeStyle from "@/components/ClubThemeStyle";
 import { dovoljenja, VLOGA_LABEL } from "@/lib/auth/roles";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -35,6 +36,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .maybeSingle();
   const vodicViden = (vodicData as { vodic_viden?: boolean } | null)?.vodic_viden ?? false;
 
+  // Same defensive pattern for club colors — pre-migration these columns won't exist.
+  const { data: barveData } = await supabase
+    .from("klubi")
+    .select("barva_primary, barva_secondary")
+    .eq("id", profil.klub_id)
+    .maybeSingle();
+  const barve = barveData as { barva_primary?: string | null; barva_secondary?: string | null } | null;
+
   const imeKluba = profil?.klubi?.ime ?? "Moj klub";
   const imeUporabnika = [profil?.ime, profil?.priimek].filter(Boolean).join(" ") || user.email!;
   const inicialke = ((profil?.ime?.[0] ?? "") + (profil?.priimek?.[0] ?? "")).toUpperCase() || "?";
@@ -42,6 +51,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-screen flex">
+      <ClubThemeStyle primary={barve?.barva_primary} secondary={barve?.barva_secondary} />
       <Sidebar perms={perms} />
       <div className="flex-1 min-w-0 flex flex-col">
         <Topbar

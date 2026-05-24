@@ -10,60 +10,102 @@ interface Step {
   target?: string;
   title: string;
   body: string;
+  tips?: string[];
   placement?: Placement;
 }
 
 const STEPS: Step[] = [
   {
-    title: "Dobrodošli v eClanarina! 👋",
-    body: "Na hitro vam pokažemo, kje lahko kaj počnete. Vzelo bo manj kot minuto.",
+    title: "Dobrodošli v Klubis! 👋",
+    body: "Pokazali vam bomo glavne dele aplikacije in kaj lahko v vsakem počnete. Traja manj kot minuto.",
     placement: "center",
   },
   {
     target: "domov",
-    title: "Domov",
-    body: "Hiter pregled kluba — koliko članov imate, stanje plačil in opomniki na enem mestu.",
+    title: "Domov — pregled kluba",
+    body: "Vse pomembno na enem mestu: kdo še ni plačal, koliko denarja je že prišlo in opozorila, ki potrebujejo vašo pozornost.",
+    tips: [
+      "Hitra dejanja: dodaj člana, UPN plačilo, pošlji sporočilo.",
+      "Rdeč pas zgoraj se pojavi, ko ima kdo zapadlo plačilo.",
+    ],
     placement: "right",
   },
   {
     target: "clani",
-    title: "Člani",
-    body: "Tu vodite celotno evidenco članov. Dodajate, urejate, uvozite iz Excela in izvozite seznam.",
+    title: "Člani — evidenca",
+    body: "Celotna baza članov: dodajanje, urejanje, izbris in razporejanje po selekcijah.",
+    tips: [
+      "Uvoz iz Excela: pri prehodu iz papirne evidence.",
+      "Izvoz v Excel ali PDF za tisk.",
+      "Skupinsko urejanje: izberite več članov in jih spremenite hkrati.",
+    ],
     placement: "right",
   },
   {
     target: "placila",
-    title: "Plačila",
-    body: "Beležite članarine in plačila ter ustvarite UPN QR kode za nakazila.",
+    title: "Plačila — denar in UPN",
+    body: "Zabeležite vsako prejeto plačilo in spremljajte, kdo dolguje članarino.",
+    tips: [
+      "UPN QR koda: član jo skenira v mobilni banki — brez tipkanja IBANa.",
+      "Vsak član v portalu vidi svoja plačila in QR kodo.",
+    ],
     placement: "right",
   },
   {
     target: "sporocila",
-    title: "Sporočila",
-    body: "Pošljite email obvestila članom — vsem hkrati ali samo izbrani selekciji.",
+    title: "Sporočila — komunikacija",
+    body: "Pošljite email obvestilo članom — vsem ali izbrani selekciji.",
+    tips: [
+      "Filtrirajte po selekciji (npr. samo U13).",
+      "Samodejni opomniki za zapadla plačila se nastavijo v Nastavitvah.",
+    ],
     placement: "right",
   },
   {
     target: "selekcije",
-    title: "Selekcije",
-    body: "Razdelite člane v skupine ali selekcije (npr. U13, Veterani) in jih urejajte po skupinah.",
+    title: "Selekcije — skupine članov",
+    body: "Razdelite člane v skupine: U13, U15, Veterani… Vsak član pripada eni selekciji.",
+    tips: [
+      "Vsaki selekciji lahko dodelite trenerja in termin treningov.",
+      "Filtrirajte sporočila, izvoze in plačila po selekciji.",
+    ],
     placement: "right",
   },
   {
     target: "nastavitve",
-    title: "Nastavitve",
-    body: "Uredite podatke kluba, plačilne informacije in nastavitve samodejnih opomnikov.",
+    title: "Nastavitve — klub in osebje",
+    body: "Tukaj urejate vse, kar se tiče kluba: podatke, TRR, tipe članarin in osebje.",
+    tips: [
+      "Vpišite TRR — brez tega UPN QR kode ne delujejo.",
+      "Povabite trenerja ali blagajnika prek email povabila.",
+      "Nastavite samodejne opomnike za zapadla plačila.",
+    ],
+    placement: "right",
+  },
+  {
+    target: "nastavitve",
+    title: "🎨 Barve kluba — vaš stil",
+    body: "V Nastavitvah → Barve kluba izberite primarno in sekundarno barvo. Cela aplikacija se obarva po vaših klubskih barvah — gumbi, oznake, gradienti, ikone.",
+    tips: [
+      "Hitra izbira: 6 pripravljenih barvnih kombinacij.",
+      "Po meri: izberite poljubno barvo s color picker-jem ali vpišite hex kodo.",
+      "Spremembe veljajo za vse — trenerja, blagajnika, člana v portalu.",
+    ],
     placement: "right",
   },
   {
     target: "profil",
     title: "Vaš profil",
-    body: "Tu najdete svoj profil, preklop med svetlim in temnim načinom ter odjavo.",
+    body: "Vaši podatki, varnostne nastavitve in preklop teme.",
+    tips: [
+      "🌞 / 🌙 Svetli ali temni način se preklaplja v zgornji vrstici.",
+      "Odjava in sprememba gesla sta v profilu.",
+    ],
     placement: "bottom",
   },
   {
-    title: "To je to! 🎉",
-    body: "Vodič lahko kadar koli ponovno odprete prek gumba »Vodič po aplikaciji« spodaj v meniju.",
+    title: "Pripravljeni ste! 🎉",
+    body: "Prvi korak: dodajte nekaj članov in vpišite klubski TRR v Nastavitve. Vodič lahko kadar koli ponovno odprete s klikom na »Vodič po aplikaciji« spodaj v meniju.",
     placement: "center",
   },
 ];
@@ -125,8 +167,8 @@ export default function WalkthroughGuide({ seenInDb }: Props) {
   // Allow re-trigger from the sidebar button (always works regardless of seenInDb)
   useEffect(() => {
     const handler = () => start();
-    window.addEventListener("eclanarina:start-tour", handler);
-    return () => window.removeEventListener("eclanarina:start-tour", handler);
+    window.addEventListener("klubis:start-tour", handler);
+    return () => window.removeEventListener("klubis:start-tour", handler);
   }, [start]);
 
   // Esc closes
@@ -200,7 +242,18 @@ export default function WalkthroughGuide({ seenInDb }: Props) {
         <h3 className="text-lg font-bold text-navy-900 dark:text-dc-50 pr-6 mb-1.5">
           {step.title}
         </h3>
-        <p className="text-base text-navy-600 dark:text-dc-100 mb-5">{step.body}</p>
+        <p className="text-base text-navy-600 dark:text-dc-100 mb-3">{step.body}</p>
+        {step.tips && step.tips.length > 0 && (
+          <ul className="space-y-1.5 mb-5">
+            {step.tips.map((tip, i) => (
+              <li key={i} className="flex gap-2 text-sm text-navy-700 dark:text-dc-100">
+                <span className="text-brand-500 dark:text-brand-400 mt-0.5 shrink-0">•</span>
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {(!step.tips || step.tips.length === 0) && <div className="mb-2" />}
 
         <div className="flex items-center justify-center gap-1.5 mb-4">
           {STEPS.map((_, i) => (

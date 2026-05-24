@@ -81,7 +81,7 @@ export default function OnboardingPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md card p-10 text-center">
           <div className="flex justify-center mb-6">
-            <Image src="/logo.png" alt="eClanarina" width={64} height={64} className="rounded-2xl" />
+            <Image src="/logo.png" alt="Klubis" width={64} height={64} className="rounded-2xl" />
           </div>
           <div className="flex justify-center mb-4">
             <Building2 className="w-12 h-12 text-brand-500 animate-pulse" />

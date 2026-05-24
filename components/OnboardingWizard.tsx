@@ -87,7 +87,7 @@ export default function OnboardingWizard({ klubId, imeKluba, userId, imeUporabni
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-xl">
         <div className="flex justify-center mb-6">
-          <Image src="/logo.png" alt="eClanarina" width={64} height={64} className="rounded-2xl" />
+          <Image src="/logo.png" alt="Klubis" width={64} height={64} className="rounded-2xl" />
         </div>
 
         <div className="card p-8 md:p-10">

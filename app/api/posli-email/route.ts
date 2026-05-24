@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     .maybeSingle();
   const klubId = (profilRaw as { klub_id: string | null } | null)?.klub_id;
 
-  let imeKluba = "eClanarina";
+  let imeKluba = "Klubis";
   if (klubId) {
     const { data: klubRaw } = await supabase
       .from("klubi")

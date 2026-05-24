@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     .select("ime")
     .eq("id", profil.klub_id)
     .maybeSingle();
-  const imeKluba = (klubRaw as { ime: string } | null)?.ime ?? "eClanarina";
+  const imeKluba = (klubRaw as { ime: string } | null)?.ime ?? "Klubis";
 
   const { error } = await adminClient.auth.admin.inviteUserByEmail(clan.email, {
     data: {

@@ -1,5 +1,5 @@
 -- ================================================================
--- eClanarina – baza podatkov
+-- Klubis – baza podatkov
 -- Zaženi v: Supabase Dashboard → SQL Editor → Run
 -- ================================================================
 

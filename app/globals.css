@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Club color palette — overridden per-club via <ClubThemeStyle> in the
+   dashboard layout. Defaults are neutral slate so a brand-new club starts
+   "blank" until an admin picks colors in Nastavitve → Barve kluba. */
+:root {
+  --brand-h:  220;
+  --brand-s:  14%;
+  --accent-h: 220;
+  --accent-s: 14%;
+}
+
 html,
 body {
   height: 100%;
