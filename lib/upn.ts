@@ -20,7 +20,7 @@ export function generirajUpnString(p: UpnParams): string {
     ulica_placnika: p.ulicaPlacnika ?? "",
     kraj_placnika: p.krajPlacnika ?? "",
     IBAN_prejemnika: p.iban,
-    znesek: Math.round(p.znesek * 100),
+    znesek: p.znesek,
     koda_namena: "OTHR",
     namen_placila: p.namen,
     referenca_prejemnika: p.sklic ?? "",
