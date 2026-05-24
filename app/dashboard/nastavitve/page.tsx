@@ -21,6 +21,7 @@ export default async function NastavitvePage() {
     naslov: string | null; posta: string | null;
     davcna_stevilka: string | null;
     iban: string | null; banka: string | null; bic: string | null;
+    barva_primary: string | null; barva_secondary: string | null;
   };
 
   type Tip = {

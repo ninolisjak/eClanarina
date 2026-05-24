@@ -98,7 +98,7 @@ export default function ExportButton<T extends Record<string, any>>({
         doc.setFontSize(8);
         doc.setTextColor(150);
         doc.text(
-          `Generirano z eClanarina · stran ${d.pageNumber} / ${pageCount}`,
+          `Generirano z Klubis · stran ${d.pageNumber} / ${pageCount}`,
           14,
           pageHeight - 8
         );

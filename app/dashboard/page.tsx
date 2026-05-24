@@ -106,7 +106,7 @@ export default async function DashboardPage() {
         <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Kaj želite narediti?</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <a href="/dashboard/clani" className="quick-tile">
-            <div className="p-3 rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
+            <div className="p-3 rounded-xl text-white bg-gradient-to-br from-brand-500 to-accent-500">
               <UserPlus className="w-7 h-7" />
             </div>
             <div>

@@ -19,8 +19,8 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke, vlogaLabel 
       <div className="flex items-center gap-4 px-5 py-4">
         {/* Mobile logo */}
         <Link href="/dashboard" className="flex items-center gap-3 lg:hidden">
-          <Image src="/eclanarina_logo_nobg.png" alt="eClanarina" width={36} height={36} className="w-9 h-9 object-contain shrink-0" />
-          <span className="text-lg font-bold text-navy-900 dark:text-dc-50">eClanarina</span>
+          <Image src="/eclanarina_logo_nobg.png" alt="Klubis" width={36} height={36} className="w-9 h-9 object-contain shrink-0" />
+          <span className="text-lg font-bold text-navy-900 dark:text-dc-50">Klubis</span>
         </Link>
 
         <div className="flex-1" />
@@ -42,7 +42,7 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke, vlogaLabel 
               {imeUporabnika}{vlogaLabel ? ` · ${vlogaLabel}` : ""}
             </div>
           </div>
-          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-brand-500 to-brand-700
+          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-brand-500 to-accent-600
                           text-white grid place-items-center text-base font-semibold">
             {inicialke}
           </div>

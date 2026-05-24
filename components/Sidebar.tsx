@@ -38,10 +38,10 @@ export default function Sidebar({ perms }: { perms: Dovoljenja }) {
       >
         <div className="w-14 h-14 rounded-xl bg-navy-900 dark:bg-dc-900 shrink-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/eclanarina_logo_nobg.png" alt="eClanarina" className="w-full h-full object-cover" />
+          <img src="/eclanarina_logo_nobg.png" alt="Klubis" className="w-full h-full object-cover" />
         </div>
         <div>
-          <div className="text-lg font-bold text-navy-900 dark:text-dc-50">eClanarina</div>
+          <div className="text-lg font-bold text-navy-900 dark:text-dc-50">Klubis</div>
           <div className="text-xs text-navy-400 dark:text-dc-200">Vaš klub na enem mestu</div>
         </div>
       </Link>
@@ -82,7 +82,7 @@ export default function Sidebar({ perms }: { perms: Dovoljenja }) {
       <div className="p-4 border-t border-navy-100 dark:border-dc-900">
         <button
           type="button"
-          onClick={() => window.dispatchEvent(new Event("eclanarina:start-tour"))}
+          onClick={() => window.dispatchEvent(new Event("klubis:start-tour"))}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium
                      text-navy-600 hover:bg-navy-50
                      dark:text-dc-100 dark:hover:bg-dc-500 transition"

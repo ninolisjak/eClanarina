@@ -104,7 +104,7 @@ export async function GET(req: Request) {
         .replaceAll("{klub}", klub?.ime ?? "Klub");
 
       const { error: sendErr } = await resend.emails.send({
-        from: `${klub?.ime ?? "eClanarina"} <${fromEmail}>`,
+        from: `${klub?.ime ?? "Klubis"} <${fromEmail}>`,
         to: email,
         subject: nav.predmet,
         text: besedilo,

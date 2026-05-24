@@ -18,7 +18,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "eClanarina",
+  title: "Klubis",
   description:
     "Platforma za upravljanje športnih klubov – člani, članarine, plačila z UPN QR in komunikacija.",
   icons: {
