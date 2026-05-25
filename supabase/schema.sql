@@ -26,7 +26,7 @@ create table if not exists profili (
   ime           text,
   priimek       text,
   telefon       text,
-  vloga         text not null default 'admin',
+  vloga         text not null default 'clan',
   created_at    timestamptz not null default now()
 );
 

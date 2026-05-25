@@ -12,11 +12,6 @@
   --accent-s: 14%;
 }
 
-html,
-body {
-  height: 100%;
-}
-
 body {
   @apply bg-navy-50 text-navy-900 dark:bg-dc-600 dark:text-dc-50;
   font-feature-settings: "cv11", "ss01";

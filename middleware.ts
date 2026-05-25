@@ -2,6 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+
+  if (process.env.MAINTENANCE_MODE === "1" && path !== "/vzdrzevanje") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/vzdrzevanje";
+    return NextResponse.redirect(url);
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -26,7 +34,6 @@ export async function middleware(request: NextRequest) {
   // Refresh session (important – do not remove)
   const { data: { user } } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
   const isAuthPage = path.startsWith("/prijava") || path.startsWith("/registracija");
   const isDashboard = path.startsWith("/dashboard");
   const isOnboarding = path.startsWith("/onboarding");
