@@ -22,8 +22,10 @@ export const metadata: Metadata = {
   description:
     "Platforma za upravljanje športnih klubov – člani, članarine, plačila z UPN QR in komunikacija.",
   icons: {
-    icon: "/favicon.ico",
-    apple: "/eclanarina_logo_nobg.png",
+    icon: [
+      { url: "/klubis_logo2-removebg-preview.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/klubis_logo2-removebg-preview.png",
   },
 };
 

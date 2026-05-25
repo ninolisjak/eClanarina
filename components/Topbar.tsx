@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 
@@ -15,12 +14,12 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke, vlogaLabel 
   return (
     <header className="sticky top-0 z-20
                        bg-white/90 backdrop-blur border-b border-navy-100
-                       dark:bg-dc-700/95 dark:border-dc-900">
+                       dark:bg-dc-700/95 dark:border-dc-400/30">
       <div className="flex items-center gap-4 px-5 py-4">
         {/* Mobile logo */}
-        <Link href="/dashboard" className="flex items-center gap-3 lg:hidden">
-          <Image src="/eclanarina_logo_nobg.png" alt="Klubis" width={36} height={36} className="w-9 h-9 object-contain shrink-0" />
-          <span className="text-lg font-bold text-navy-900 dark:text-dc-50">Klubis</span>
+        <Link href="/dashboard" className="flex items-center lg:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/klubis_logo_z_napisom.png" alt="Klubis" className="h-10 w-auto object-contain" />
         </Link>
 
         <div className="flex-1" />
@@ -31,9 +30,9 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke, vlogaLabel 
           href="/dashboard/profil"
           data-tour="profil"
           className="flex items-center gap-3 pl-4 py-1.5 pr-2 -mr-2 rounded-xl transition
-                     border-l border-navy-100 dark:border-dc-900
-                     hover:bg-navy-50 dark:hover:bg-dc-500
-                     focus:outline-none focus:ring-4 focus:ring-brand-500/20"
+                     border-l border-navy-100 dark:border-dc-400/30
+                     hover:bg-navy-50 dark:hover:bg-dc-400
+                     focus:outline-none focus:ring-4 focus:ring-dc-400/40"
           aria-label="Odpri profil"
         >
           <div className="text-right hidden sm:block">
@@ -43,6 +42,7 @@ export default function Topbar({ imeKluba, imeUporabnika, inicialke, vlogaLabel 
             </div>
           </div>
           <div className="w-11 h-11 rounded-full bg-gradient-to-br from-brand-500 to-accent-600
+                          dark:from-dg-700 dark:to-dg-500
                           text-white grid place-items-center text-base font-semibold">
             {inicialke}
           </div>

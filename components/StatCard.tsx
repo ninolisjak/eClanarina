@@ -11,10 +11,10 @@ interface Props {
 }
 
 const accents: Record<NonNullable<Props["accent"]>, string> = {
-  brand: "bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300",
-  emerald: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-  amber: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-  rose: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+  brand: "bg-brand-50 text-brand-700 dark:bg-dc-400 dark:text-dg-500",
+  emerald: "bg-emerald-50 text-emerald-700 dark:bg-dc-400 dark:text-dg-500",
+  amber: "bg-amber-50 text-amber-700 dark:bg-dc-400 dark:text-amber-400",
+  rose: "bg-rose-50 text-rose-700 dark:bg-dc-400 dark:text-rose-400",
 };
 
 export default function StatCard({

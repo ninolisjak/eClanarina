@@ -30,20 +30,18 @@ export default function Sidebar({ perms }: { perms: Dovoljenja }) {
   return (
     <aside className="hidden lg:flex flex-col w-72 shrink-0 h-screen sticky top-0
                       bg-white border-r border-navy-100
-                      dark:bg-dc-700 dark:border-dc-900">
+                      dark:bg-dc-700 dark:border-dc-400/30">
       <Link
         href="/dashboard"
         className="flex items-center gap-3 px-6 py-5
-                   border-b border-navy-100 dark:border-dc-900"
+                   border-b border-navy-100 dark:border-dc-400/30"
       >
-        <div className="w-14 h-14 rounded-xl bg-navy-900 dark:bg-dc-900 shrink-0 overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/eclanarina_logo_nobg.png" alt="Klubis" className="w-full h-full object-cover" />
-        </div>
-        <div>
-          <div className="text-lg font-bold text-navy-900 dark:text-dc-50">Klubis</div>
-          <div className="text-xs text-navy-400 dark:text-dc-200">Vaš klub na enem mestu</div>
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/klubis_logo_z_napisom.png"
+          alt="Klubis"
+          className="h-16 w-auto object-contain"
+        />
       </Link>
 
       <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
@@ -61,16 +59,16 @@ export default function Sidebar({ perms }: { perms: Dovoljenja }) {
               className={clsx(
                 "flex items-center gap-4 px-4 py-3.5 rounded-xl text-lg font-medium transition",
                 active
-                  ? "bg-brand-500/10 text-brand-600 dark:bg-brand-500/20 dark:text-dc-50"
-                  : "text-navy-700 hover:bg-navy-50 dark:text-dc-100 dark:hover:bg-dc-500"
+                  ? "bg-brand-500/10 text-brand-600 dark:bg-dc-400 dark:text-dg-400"
+                  : "text-navy-700 hover:bg-navy-50 dark:text-dc-100 dark:hover:bg-dc-400 dark:hover:text-white"
               )}
             >
               <Icon
                 className={clsx(
                   "w-6 h-6",
                   active
-                    ? "text-brand-500 dark:text-brand-400"
-                    : "text-navy-400 dark:text-dc-200"
+                    ? "text-brand-500 dark:text-dg-500"
+                    : "text-navy-400 dark:text-dc-300"
                 )}
               />
               {item.label}
@@ -79,13 +77,13 @@ export default function Sidebar({ perms }: { perms: Dovoljenja }) {
         })}
       </nav>
 
-      <div className="p-4 border-t border-navy-100 dark:border-dc-900">
+      <div className="p-4 border-t border-navy-100 dark:border-dc-400/30">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event("klubis:start-tour"))}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium
                      text-navy-600 hover:bg-navy-50
-                     dark:text-dc-100 dark:hover:bg-dc-500 transition"
+                     dark:text-dc-200 dark:hover:bg-dc-400 dark:hover:text-white transition"
         >
           <HelpCircle className="w-5 h-5 text-navy-400 dark:text-dc-200" />
           Vodič po aplikaciji

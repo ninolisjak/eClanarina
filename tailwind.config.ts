@@ -47,20 +47,32 @@ const config: Config = {
           900: "#0f172a",
           950: "#020617",
         },
-        // Modern dark slate — dark mode surfaces (Linear/Vercel-style).
-        // Indexed so 50 is lightest (text) and 950 is darkest.
+        // Pure dark neutrals — no green tint on surfaces.
         dc: {
           50:  "#f1f5f9",  // text primary
           100: "#cbd5e1",  // text secondary
           200: "#94a3b8",  // text muted
           300: "#64748b",
-          400: "#1e293b",  // hover
-          500: "#172033",  // card / elevated
-          600: "#0f172a",  // main bg
-          700: "#0b1226",  // sidebar / topbar
-          800: "#080e1f",
-          900: "#050816",  // inputs (darkest visible)
-          950: "#020308",
+          400: "#1c1c1c",  // hover
+          500: "#161616",  // card / elevated
+          600: "#111111",  // main bg
+          700: "#0e0e0e",  // sidebar / topbar
+          800: "#0a0a0a",
+          900: "#080808",  // inputs
+          950: "#050505",
+        },
+        // Green accent palette for dark mode highlights
+        dg: {
+          50:  "#f0fdf4",
+          100: "#dcfce7",
+          200: "#bbf7d0",
+          300: "#86efac",
+          400: "#4ade80",
+          500: "#22c55e",
+          600: "#16a34a",
+          700: "#15803d",
+          800: "#166534",
+          900: "#14532d",
         },
       },
       fontFamily: {
@@ -73,7 +85,7 @@ const config: Config = {
       },
       boxShadow: {
         card:      "0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 5px 0 rgb(0 0 0 / 0.08)",
-        "card-dc": "0 2px 12px 0 rgb(0 0 0 / 0.4)",
+        "card-dc": "0 2px 12px 0 rgb(0 0 0 / 0.6), 0 0 0 1px rgb(34 197 94 / 0.06)",
       },
     },
   },

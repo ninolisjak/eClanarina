@@ -24,30 +24,36 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Dark mode green glow effects */
+.dark .card-glow {
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.08), 0 2px 12px rgba(0,0,0,0.6);
+}
+
 @layer components {
   .card {
     @apply bg-white border border-navy-100 rounded-2xl shadow-card
-           dark:bg-dc-500 dark:border-dc-900 dark:shadow-card-dc;
+           dark:bg-dc-500 dark:border-dc-400/40 dark:shadow-card-dc;
   }
 
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600
            text-white text-base font-semibold px-5 py-3 rounded-xl transition
            disabled:opacity-60 disabled:cursor-not-allowed
-           focus:outline-none focus:ring-4 focus:ring-brand-500/30;
+           focus:outline-none focus:ring-4 focus:ring-brand-500/30
+           dark:bg-dg-700 dark:hover:bg-dg-600 dark:text-white dark:focus:ring-dg-700/30;
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 bg-white border border-navy-200 hover:bg-navy-50
            text-navy-900 text-base font-semibold px-5 py-3 rounded-xl transition
            focus:outline-none focus:ring-4 focus:ring-brand-500/20
-           dark:bg-dc-500 dark:border-dc-900 dark:text-dc-50 dark:hover:bg-dc-400;
+           dark:bg-dc-500 dark:border-dc-400 dark:text-dc-50 dark:hover:bg-dc-400;
   }
 
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 text-navy-700 hover:bg-navy-100
            text-base font-medium px-4 py-2 rounded-lg transition
-           dark:text-dc-100 dark:hover:bg-dc-400;
+           dark:text-dc-100 dark:hover:bg-dc-400 dark:hover:text-white;
   }
 
   .badge {
@@ -55,7 +61,7 @@ body {
   }
   .badge-success {
     @apply bg-emerald-50 text-emerald-700 border border-emerald-200
-           dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30;
+           dark:bg-dg-900/40 dark:text-dg-300 dark:border-dg-700/40;
   }
   .badge-warning {
     @apply bg-amber-50 text-amber-700 border border-amber-200
@@ -71,7 +77,7 @@ body {
   }
   .badge-info {
     @apply bg-brand-50 text-brand-600 border border-brand-200
-           dark:bg-brand-500/15 dark:text-brand-300 dark:border-brand-500/30;
+           dark:bg-dg-900/30 dark:text-dg-400 dark:border-dg-700/30;
   }
 
   .input {
@@ -79,25 +85,25 @@ body {
            text-navy-900 placeholder:text-navy-400
            focus:outline-none focus:ring-4 focus:ring-brand-500/20 focus:border-brand-500
            transition
-           dark:bg-dc-900 dark:border-dc-900 dark:text-dc-50 dark:placeholder:text-dc-200
-           dark:focus:border-brand-500 dark:focus:ring-brand-500/20;
+           dark:bg-dc-900 dark:border-dc-400/40 dark:text-dc-50 dark:placeholder:text-dc-300
+           dark:focus:border-dg-700 dark:focus:ring-dg-700/20;
   }
 
   .table-th {
     @apply text-left text-sm font-semibold text-navy-600 px-5 py-4
            border-b border-navy-100
-           dark:text-dc-100 dark:border-dc-900;
+           dark:text-dc-200 dark:border-dc-400/40;
   }
   .table-td {
     @apply text-base text-navy-800 px-5 py-4
            border-b border-navy-100/60
-           dark:text-dc-50 dark:border-dc-900/60;
+           dark:text-dc-50 dark:border-dc-400/20;
   }
 
   .quick-tile {
     @apply flex flex-col items-start gap-3 p-5 rounded-2xl border-2 border-navy-100 bg-white
            hover:border-brand-400 hover:bg-brand-50/50 transition text-left
            focus:outline-none focus:ring-4 focus:ring-brand-500/20
-           dark:bg-dc-500 dark:border-dc-900 dark:hover:border-brand-500 dark:hover:bg-brand-500/10;
+           dark:bg-dc-500 dark:border-dc-400/40 dark:hover:border-dc-200/30 dark:hover:bg-dc-400;
   }
 }
