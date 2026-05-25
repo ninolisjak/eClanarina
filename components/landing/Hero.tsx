@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import DemoApp from "./DemoApp";
@@ -38,6 +39,16 @@ export default function Hero() {
 
           {/* Left column */}
           <div style={revealLeft(vis)}>
+            <div className="mb-8 -mt-4" style={revealUp(vis, 0.02)}>
+              <Image
+                src="/klubis_logo_z_napisom.png"
+                alt="klubis.si"
+                height={110}
+                width={370}
+                style={{ height: 110, width: "auto" }}
+                priority
+              />
+            </div>
             <p className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#16a34a] mb-3" style={revealUp(vis, 0.05)}>
               Središče za športne klube
             </p>

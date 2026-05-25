@@ -38,14 +38,14 @@ export default function Navbar() {
         style={{ width: `${scrollPct}%` }}
       />
 
-      <div className="max-w-[1120px] mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center">
+      <div className="max-w-[1120px] mx-auto px-6 h-20 flex items-center justify-between">
+        <Link href="/" className="flex items-center" style={{ opacity: scrolled ? 1 : 0, pointerEvents: scrolled ? "auto" : "none", transition: "opacity 0.3s" }}>
           <Image
             src="/klubis_logo_z_napisom.png"
             alt="klubis.si"
-            height={36}
-            width={120}
-            style={{ height: 36, width: "auto" }}
+            height={64}
+            width={215}
+            style={{ height: 64, width: "auto" }}
             priority
           />
         </Link>
