@@ -1,172 +1,100 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
+import DemoApp from "./DemoApp";
+import { useReveal, revealLeft, revealScale, revealUp, revealPop } from "@/hooks/useReveal";
 
 export default function Hero() {
-  return (
-    <section className="relative min-h-[88vh] flex items-center overflow-hidden bg-[#f5f5f0]">
-      {/* Decorative blobs — cream/green */}
-      <div aria-hidden className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[-80px] right-[10%] w-[420px] h-[420px] rounded-full bg-brand-100/60 blur-3xl" />
-        <div className="absolute bottom-[-60px] right-[30%] w-[300px] h-[300px] rounded-full bg-orange-100/40 blur-3xl" />
-        <div className="absolute top-[20%] left-[-80px] w-[280px] h-[280px] rounded-full bg-brand-50 blur-2xl" />
-      </div>
+  const [sectionRef, vis] = useReveal(0.1);
+  const [pOffset, setPOffset] = useState(0);
+  const demoRef = useRef<HTMLDivElement>(null);
 
-      <div className="relative max-w-6xl mx-auto px-6 py-24 w-full">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-          {/* Left col */}
-          <div>
-            <p className="text-xs font-bold tracking-widest uppercase text-brand-600 mb-6">
+  useEffect(() => {
+    const fn = () => {
+      if (!demoRef.current) return;
+      const rect = demoRef.current.getBoundingClientRect();
+      const center = rect.top + rect.height / 2;
+      const viewCenter = window.innerHeight / 2;
+      setPOffset((center - viewCenter) * 0.08);
+    };
+    window.addEventListener("scroll", fn, { passive: true });
+    fn();
+    return () => window.removeEventListener("scroll", fn);
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef as React.RefObject<HTMLElement>}
+      className="relative min-h-[88vh] flex items-center overflow-hidden bg-[#f5f5f0]"
+      style={{ padding: "40px 0 60px" }}
+    >
+      {/* Decorative blob */}
+      <div aria-hidden className="absolute top-[-80px] right-[10%] w-[420px] h-[420px] rounded-full bg-[#f0fdf4] pointer-events-none" style={{ filter:"blur(80px)", opacity:0.6 }} />
+
+      <div className="relative max-w-[1120px] mx-auto px-6 w-full">
+        <div className="grid lg:grid-cols-[1fr_1.2fr] gap-10 items-center">
+
+          {/* Left column */}
+          <div style={revealLeft(vis)}>
+            <p className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#16a34a] mb-3" style={revealUp(vis, 0.05)}>
               Središče za športne klube
             </p>
-
-            <h1 className="font-serif text-5xl sm:text-6xl text-gray-900 leading-[1.08] mb-7">
-              Upravljanje kluba
-              <br />
-              <em className="italic">*brez*</em> tajnice.
+            <h1 className="font-serif text-[clamp(36px,5.5vw,56px)] text-gray-900 leading-[1.08] mb-6" style={revealUp(vis, 0.1)}>
+              Upravljanje kluba<br/>
+              <em className="italic">brez</em> tajnice.
             </h1>
-
-            <p className="text-gray-500 text-lg leading-relaxed max-w-md mb-10">
+            <p className="text-[#475569] text-base leading-[1.7] max-w-[420px] mb-7" style={revealUp(vis, 0.2)}>
               Zamenjajte ročno administracijo za avtomatizacijo. Vodite
               evidenco članov, prejemajte plačila z UPN QR kodami in
-              pošiljajte opomnike—vse v enem sistemu za le{" "}
-              <strong className="text-gray-700">19 €/mesec</strong>.
+              pošiljajte opomnike — vse v enem sistemu za le{" "}
+              <strong className="text-gray-900">19 €/mesec</strong>.
             </p>
-
-            <div className="flex flex-wrap gap-4 mb-10">
+            <div className="flex flex-wrap gap-3 mb-7" style={revealUp(vis, 0.3)}>
               <Link
                 href="/registracija"
-                className="inline-flex items-center gap-2 px-6 py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-2xl text-base transition-all shadow-lg shadow-brand-500/25"
+                className="inline-flex items-center gap-1.5 px-6 py-3 text-[14px] font-semibold text-white rounded-[14px] transition-all"
+                style={{ background:"#16a34a", boxShadow:"0 4px 16px rgba(22,163,74,0.2)" }}
               >
                 Začni brezplačno preizkušnjo
               </Link>
               <Link
                 href="#funkcije"
-                className="inline-flex items-center gap-1.5 px-6 py-3.5 text-gray-600 hover:text-gray-900 font-medium text-base transition-colors"
+                className="inline-flex items-center gap-1.5 px-2 py-3 text-[14px] font-medium text-[#475569] hover:text-gray-900 transition-colors"
               >
-                Poglej kako deluje <ArrowRight size={15} />
+                Poglej kako deluje <ArrowRight size={15}/>
               </Link>
             </div>
-
             {/* Stat pills */}
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2.5">
               {[
                 { num: "2 min", label: "Postavitev" },
-                { num: "0 €", label: "Skriti stroški" },
+                { num: "0 €",   label: "Skriti stroški" },
                 { num: "1 mes", label: "Brezplačni preizkus" },
-              ].map((s) => (
+              ].map((s, i) => (
                 <div
                   key={s.label}
-                  className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-sm"
+                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-[13px]"
+                  style={revealPop(vis, 0.45 + i * 0.07)}
                 >
-                  <span className="font-bold text-gray-900 text-sm">{s.num}</span>
+                  <strong className="text-gray-900 font-bold">{s.num}</strong>
                   <span className="w-px h-3 bg-gray-200" />
-                  <span className="text-sm text-gray-400">{s.label}</span>
+                  <span className="text-[#94a3b8]">{s.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right col — Dashboard card */}
-          <div className="relative">
-            <MockDashboard />
+          {/* Right column — demo */}
+          <div ref={demoRef} style={{ perspective:"1200px" }}>
+            <div style={{ ...revealScale(vis, 0.15), transform: vis ? `translateY(${pOffset}px)` : "scale(0.92) blur(6px)" }}>
+              <DemoApp/>
+            </div>
           </div>
+
         </div>
       </div>
     </section>
-  );
-}
-
-function MockDashboard() {
-  return (
-    <div className="rounded-2xl bg-[#1a2419] shadow-2xl overflow-hidden border border-white/5">
-      {/* Window chrome */}
-      <div className="flex items-center gap-2 px-4 py-3 bg-[#141d13] border-b border-white/5">
-        <span className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
-        <span className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
-        <span className="ml-3 text-[11px] text-white/20 font-medium">KPI</span>
-      </div>
-
-      <div className="p-5">
-        {/* KPI row */}
-        <div className="grid grid-cols-3 gap-3 mb-5">
-          <KpiCard label="Aktivni Člani" value="342" sub="+1.2%" subColor="text-brand-400" />
-          <KpiCard label="Prihodki" value="€ 4,120" sub="Zadnjih 30 dni." subColor="text-white/30" />
-          <KpiCard label="Neplačane članarine" value="€ 980" sub="Opozorilo" subColor="text-red-400" valueColor="text-red-300" />
-        </div>
-
-        {/* Member table */}
-        <div className="rounded-xl overflow-hidden border border-white/5">
-          <div className="grid grid-cols-4 px-4 py-2.5 border-b border-white/5 bg-white/[0.03]">
-            {["Član", "Status", "Plačilo", "Akcije"].map((h) => (
-              <span key={h} className="text-[10px] text-white/25 uppercase tracking-wider font-medium">{h}</span>
-            ))}
-          </div>
-
-          {[
-            { name: "Janez Novak", status: "Aktivno", paid: true, paidLabel: "Plačano (UPN)" },
-            { name: "Marija Kovač", status: "Čakanje", paid: false, paidLabel: "Neplačano" },
-          ].map((m, i) => (
-            <div
-              key={m.name}
-              className={`grid grid-cols-4 items-center px-4 py-3 ${i === 0 ? "border-b border-white/5" : ""}`}
-            >
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-[9px] text-white/40 font-bold shrink-0">
-                  {m.name.split(" ").map((n) => n[0]).join("")}
-                </div>
-                <span className="text-xs text-white/60 truncate">{m.name}</span>
-              </div>
-              <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full w-fit ${
-                  m.paid
-                    ? "bg-brand-500/15 text-brand-400"
-                    : "bg-amber-500/15 text-amber-400"
-                }`}
-              >
-                {m.status}
-              </span>
-              <span
-                className={`text-[10px] font-semibold px-2 py-0.5 rounded-full w-fit ${
-                  m.paid
-                    ? "bg-brand-500/15 text-brand-400"
-                    : "bg-red-500/15 text-red-400"
-                }`}
-              >
-                {m.paidLabel}
-              </span>
-              <span className="text-white/20 text-xs">✎</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Tooltip bar */}
-        <div className="mt-3 px-3 py-2 rounded-lg bg-white/[0.05] border border-white/5 text-[10px] text-white/30">
-          Naslednji samodejni opomnik: <span className="text-white/50">01.11.2023</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function KpiCard({
-  label,
-  value,
-  sub,
-  subColor,
-  valueColor = "text-white",
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  subColor: string;
-  valueColor?: string;
-}) {
-  return (
-    <div className="rounded-xl bg-white/[0.05] border border-white/5 p-3">
-      <p className="text-[9px] text-white/30 mb-2 leading-tight">{label}</p>
-      <p className={`text-lg font-bold ${valueColor} mb-0.5`}>{value}</p>
-      <p className={`text-[9px] ${subColor}`}>{sub}</p>
-    </div>
   );
 }

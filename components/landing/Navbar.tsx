@@ -2,57 +2,87 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    const fn = () => {
+      setScrolled(window.scrollY > 20);
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollPct(h > 0 ? (window.scrollY / h) * 100 : 0);
+    };
+    window.addEventListener("scroll", fn, { passive: true });
+    fn();
+    return () => window.removeEventListener("scroll", fn);
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100">
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Image src="/logo.png" alt="klubis.si" width={30} height={30} className="rounded-lg" />
-          <span className="font-bold text-lg text-gray-900 tracking-tight">klubis.si</span>
+    <header
+      className="sticky top-0 z-50 overflow-hidden transition-all duration-200"
+      style={{
+        background: "rgba(245,245,240,0.92)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
+        borderBottom: scrolled ? "1px solid #e2e8f0" : "1px solid transparent",
+      }}
+    >
+      {/* Scroll progress bar */}
+      <div
+        aria-hidden
+        className="absolute top-0 left-0 h-[2px] bg-[#16a34a] transition-[width] duration-100 z-10"
+        style={{ width: `${scrollPct}%` }}
+      />
+
+      <div className="max-w-[1120px] mx-auto px-6 h-16 flex items-center justify-between">
+        <Link href="/" className="flex items-center">
+          <Image
+            src="/klubis_logo_z_napisom.png"
+            alt="klubis.si"
+            height={36}
+            width={120}
+            style={{ height: 36, width: "auto" }}
+            priority
+          />
         </Link>
 
         <nav className="hidden md:flex items-center gap-8">
-          <Link href="#funkcije" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
+          <Link href="#funkcije" className="text-[14px] text-[#475569] hover:text-gray-900 transition-colors">
             Funkcionalnosti
           </Link>
-          <Link href="#cenik" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
-            Cenik
+          <Link href="#kako-deluje" className="text-[14px] text-[#475569] hover:text-gray-900 transition-colors">
+            Kako deluje
           </Link>
-          <Link href="#" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
-            O nas
+          <Link href="#cenik" className="text-[14px] text-[#475569] hover:text-gray-900 transition-colors">
+            Cenik
           </Link>
           <Link
             href="/prijava"
-            className="px-4 py-2 border border-gray-300 hover:border-gray-400 text-gray-700 font-semibold rounded-xl text-sm transition-all"
+            className="px-[18px] py-2 border border-[#e2e8f0] hover:border-[#94a3b8] text-[#475569] hover:text-gray-900 font-semibold rounded-xl text-[14px] transition-all"
           >
             Prijava za člane
           </Link>
         </nav>
 
         <button
-          className="md:hidden p-2 text-gray-500 hover:text-gray-900"
+          className="md:hidden p-2 text-[#475569] hover:text-gray-900"
           onClick={() => setOpen(!open)}
           aria-label="Meni"
         >
-          {open ? <X size={20} /> : <Menu size={20} />}
+          {open ? <X size={22}/> : <Menu size={22}/>}
         </button>
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-gray-100 bg-white px-6 py-5 flex flex-col gap-5">
-          <Link href="#funkcije" onClick={() => setOpen(false)} className="text-sm text-gray-600">Funkcionalnosti</Link>
-          <Link href="#cenik" onClick={() => setOpen(false)} className="text-sm text-gray-600">Cenik</Link>
-          <Link href="#" onClick={() => setOpen(false)} className="text-sm text-gray-600">O nas</Link>
-          <Link
-            href="/prijava"
-            onClick={() => setOpen(false)}
-            className="px-4 py-2.5 border border-gray-300 text-gray-700 font-semibold rounded-xl text-sm text-center"
-          >
+        <div className="md:hidden border-t border-[#e2e8f0] bg-[rgba(245,245,240,0.98)] px-6 py-5 flex flex-col gap-4">
+          <Link href="#funkcije"   onClick={() => setOpen(false)} className="text-[14px] text-[#475569]">Funkcionalnosti</Link>
+          <Link href="#kako-deluje" onClick={() => setOpen(false)} className="text-[14px] text-[#475569]">Kako deluje</Link>
+          <Link href="#cenik"      onClick={() => setOpen(false)} className="text-[14px] text-[#475569]">Cenik</Link>
+          <Link href="/prijava"    onClick={() => setOpen(false)} className="px-4 py-2.5 border border-[#e2e8f0] text-[#475569] font-semibold rounded-xl text-[14px] text-center">
             Prijava za člane
           </Link>
         </div>
