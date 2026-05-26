@@ -5,11 +5,13 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import DemoApp from "./DemoApp";
+import SignupModal from "./SignupModal";
 import { useReveal, revealLeft, revealScale, revealUp, revealPop } from "@/hooks/useReveal";
 
 export default function Hero() {
   const [sectionRef, vis] = useReveal(0.1);
   const [pOffset, setPOffset] = useState(0);
+  const [signupOpen, setSignupOpen] = useState(false);
   const demoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,13 +65,14 @@ export default function Hero() {
               <strong className="text-gray-900">19 €/mesec</strong>.
             </p>
             <div className="flex flex-wrap gap-3 mb-7" style={revealUp(vis, 0.3)}>
-              <Link
-                href="/registracija"
+              <button
+                type="button"
+                onClick={() => setSignupOpen(true)}
                 className="inline-flex items-center gap-1.5 px-6 py-3 text-[14px] font-semibold text-white rounded-[14px] transition-all"
                 style={{ background:"#16a34a", boxShadow:"0 4px 16px rgba(22,163,74,0.2)" }}
               >
                 Začni brezplačno preizkušnjo
-              </Link>
+              </button>
               <Link
                 href="#funkcije"
                 className="inline-flex items-center gap-1.5 px-2 py-3 text-[14px] font-medium text-[#475569] hover:text-gray-900 transition-colors"
@@ -106,6 +109,8 @@ export default function Hero() {
 
         </div>
       </div>
+
+      <SignupModal open={signupOpen} onClose={() => setSignupOpen(false)} />
     </section>
   );
 }
