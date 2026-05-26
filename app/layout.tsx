@@ -18,13 +18,53 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Klubis",
+  metadataBase: new URL("https://klubis.si"),
+  title: {
+    default: "klubis.si — Upravljanje športnih klubov",
+    template: "%s | klubis.si",
+  },
   description:
-    "Platforma za upravljanje športnih klubov – člani, članarine, plačila z UPN QR in komunikacija.",
+    "Vodite evidenco članov, pošiljajte UPN QR položnice in avtomatizirajte opomnik za članarino. Programska oprema za upravljanje športnih klubov v slovenščini. Od 19 €/mesec.",
+  keywords: [
+    "upravljanje kluba", "evidenca članov", "članarine", "UPN QR",
+    "športni klub", "klubis", "klubis.si", "management kluba", "opomnilo za članarino",
+  ],
+  authors: [{ name: "klubis.si", url: "https://klubis.si" }],
+  creator: "klubis.si",
+  publisher: "klubis.si",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "sl_SI",
+    url: "https://klubis.si",
+    siteName: "klubis.si",
+    title: "klubis.si — Upravljanje športnih klubov",
+    description:
+      "Vodite evidenco članov, pošiljajte UPN QR položnice in avtomatizirajte opomnik za članarino. V slovenščini, od 19 €/mesec.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "klubis.si — Upravljanje športnih klubov" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "klubis.si — Upravljanje športnih klubov",
+    description:
+      "Vodite evidenco članov, pošiljajte UPN QR položnice in avtomatizirajte opomnik za članarino.",
+    images: ["/opengraph-image"],
+  },
+  alternates: {
+    canonical: "https://klubis.si",
+    languages: { "sl-SI": "https://klubis.si" },
+  },
   icons: {
-    icon: [
-      { url: "/klubis_logo2-removebg-preview.png", sizes: "512x512", type: "image/png" },
-    ],
+    icon: [{ url: "/klubis_logo2-removebg-preview.png", sizes: "512x512", type: "image/png" }],
     apple: "/klubis_logo2-removebg-preview.png",
   },
 };

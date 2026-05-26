@@ -1,11 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useReveal, revealLeft, revealRight } from "@/hooks/useReveal";
 
 export default function SavingsCalculator() {
   const [ref, vis] = useReveal();
+  const [settled, setSettled] = useState(false);
   const [secretaryCost, setSecretaryCost] = useState(100);
+
+  useEffect(() => {
+    if (!vis) return;
+    // Remove transform/transition after animation completes so the range input
+    // inside isn't affected by a transformed ancestor (causes thumb twitching).
+    const t = setTimeout(() => setSettled(true), 900);
+    return () => clearTimeout(t);
+  }, [vis]);
   const plan = 19;
   const savingsPerMonth = Math.max(0, secretaryCost - plan);
   const savingsPerYear = savingsPerMonth * 12;
@@ -35,7 +44,10 @@ export default function SavingsCalculator() {
           {/* Right — calculator */}
           <div
             className="rounded-2xl border border-[#e2e8f0] bg-white p-8"
-            style={{ ...revealRight(vis, 0.15), boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }}
+            style={settled
+              ? { boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }
+              : { ...revealRight(vis, 0.15), boxShadow: "0 2px 12px rgba(0,0,0,0.04)" }
+            }
           >
             {/* Slider row */}
             <div className="flex justify-between items-baseline mb-3.5">
@@ -65,22 +77,22 @@ export default function SavingsCalculator() {
             <div className="grid grid-cols-4 gap-2.5 my-5">
               <div className="rounded-xl bg-[#f5f5f0] border border-[#e2e8f0] p-3.5 text-center">
                 <p className="text-[9px] text-[#94a3b8] mb-1.5 uppercase tracking-[0.06em] font-semibold">Zdaj</p>
-                <p className="text-[22px] font-bold text-[#94a3b8]">{secretaryCost} €</p>
+                <p className="text-[18px] font-bold text-[#94a3b8] whitespace-nowrap">{secretaryCost} €</p>
                 <p className="text-[10px] text-[#94a3b8] mt-1">/ mesec</p>
               </div>
               <div className="rounded-xl bg-[#f0fdf4] border border-[#bbf7d0] p-3.5 text-center">
                 <p className="text-[9px] text-[#16a34a] mb-1.5 uppercase tracking-[0.06em] font-semibold">klubis.si</p>
-                <p className="text-[22px] font-bold text-[#15803d]">{plan} €</p>
+                <p className="text-[18px] font-bold text-[#15803d] whitespace-nowrap">{plan} €</p>
                 <p className="text-[10px] text-[#16a34a] mt-1">/ mesec</p>
               </div>
               <div className="rounded-xl bg-[#f5f5f0] border border-[#e2e8f0] p-3.5 text-center">
                 <p className="text-[9px] text-[#94a3b8] mb-1.5 uppercase tracking-[0.06em] font-semibold">Prihranek</p>
-                <p className="text-[22px] font-bold text-gray-900">{savingsPerYear} €</p>
+                <p className="text-[18px] font-bold text-gray-900 whitespace-nowrap">{savingsPerYear} €</p>
                 <p className="text-[10px] text-[#94a3b8] mt-1">/ leto</p>
               </div>
               <div className="rounded-xl bg-[#f5f5f0] border border-[#e2e8f0] p-3.5 text-center">
                 <p className="text-[9px] text-[#94a3b8] mb-1.5 uppercase tracking-[0.06em] font-semibold">Čas</p>
-                <p className="text-[22px] font-bold text-gray-900">{hoursPerYear}h</p>
+                <p className="text-[18px] font-bold text-gray-900 whitespace-nowrap">{hoursPerYear}h</p>
                 <p className="text-[10px] text-[#94a3b8] mt-1">/ leto</p>
               </div>
             </div>
