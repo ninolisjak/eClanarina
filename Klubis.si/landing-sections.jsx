@@ -145,7 +145,7 @@ const HeroSection = ({ tweaks }) => {
             ))}
           </div>
         </div>
-        <div className="k-hero__demo" ref={pRef} style={{ ...revealScale(vis, 0.15), transform: vis ? `translateY(${pOffset}px)` : 'scale(0.92)' }}>
+        <div className="k-hero__demo" ref={pRef} style={{ minWidth: 0, overflow: 'hidden', ...revealScale(vis, 0.15), transform: vis ? `translateY(${pOffset}px)` : 'scale(0.92)' }}>
           <DemoApp/>
         </div>
       </div>
@@ -357,9 +357,10 @@ const SavingsCalc = () => {
               <div className="k-calc__r"><div className="k-calc__rl">Zdaj</div><div className="k-calc__rv">{cost} €</div><div className="k-calc__rn">/ mesec</div></div>
               <div className="k-calc__r k-calc__r--brand"><div className="k-calc__rl">klubis.si</div><div className="k-calc__rv">{plan} €</div><div className="k-calc__rn">/ mesec</div></div>
               <div className="k-calc__r"><div className="k-calc__rl">Prihranek</div><div className="k-calc__rv">{saving} €</div><div className="k-calc__rn">/ leto</div></div>
+              <div className="k-calc__r"><div className="k-calc__rl">Čas</div><div className="k-calc__rv">{hoursPerYear}h</div><div className="k-calc__rn">/ leto</div></div>
             </div>
             {saving > 0 ? (
-              <div className="k-calc__summary">Prihranite <strong>{pct}%</strong> stroškov administracije — to je <strong>{saving} €</strong> letno.</div>
+              <div className="k-calc__summary">Prihranite <strong>{pct}%</strong> stroškov administracije — to je <strong>{saving} €</strong> in <strong>~{hoursPerYear} ur</strong> letno.</div>
             ) : (
               <div className="k-calc__summary k-calc__summary--muted">Postavite znesek nad 19 € za prikaz prihranka.</div>
             )}

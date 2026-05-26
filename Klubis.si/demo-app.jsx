@@ -134,8 +134,8 @@ const DemoDashboard = () => (
     </div>
     <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:10, marginBottom:18 }}>
       <DStat label="Aktivni člani" value={<AnimatedNum target={127}/>} hint="od 142 skupaj v klubu" icon="users" iconBg={DM.greenBg} iconFg={DM.green}/>
-      <DStat label="Skupaj prejeto" value={<AnimatedNum target={4280} prefix="€ "/>} hint="iz plačanih članarin" icon="trending" iconBg={DM.greenBg} iconFg={DM.green}/>
-      <DStat label="Dolg članov" value={<AnimatedNum target={680} prefix="€ "/>} hint="8 zapadlih plačil" icon="alert" iconBg={DM.amberBg} iconFg={DM.amber}/>
+      <DStat label="Skupaj prejeto" value={<AnimatedNum target={4280} suffix=" €"/>} hint="iz plačanih članarin" icon="trending" iconBg={DM.greenBg} iconFg={DM.green}/>
+      <DStat label="Dolg članov" value={<AnimatedNum target={680} suffix=" €"/>} hint="8 zapadlih plačil" icon="alert" iconBg={DM.amberBg} iconFg={DM.amber}/>
     </div>
     {/* Quick actions */}
     <h3 style={{ fontSize:14, fontWeight:700, color:DM.text, margin:'0 0 10px' }}>Kaj želite narediti?</h3>
@@ -324,7 +324,7 @@ const DemoApp = () => {
   const [view, setView] = useState('dashboard');
   const [toast, setToast] = useState({ vis:false, msg:'' });
   const [touched, setTouched] = useState(false);
-  const msgs = ['Plačilo prejeto: Janez Novak — €30','Opomnik poslan: 3 članom','Nov član dodan: Peter Vidmar','UPN koda prenesena'];
+  const msgs = ['Plačilo prejeto: Janez Novak — 30 €','Opomnik poslan: 3 članom','Nov član dodan: Peter Vidmar','UPN koda prenesena'];
 
   useEffect(() => {
     let i = 0;
@@ -352,7 +352,7 @@ const DemoApp = () => {
   ];
 
   return (
-    <div className="demo-frame" onClick={()=>!touched && setTouched(true)}>
+    <div className="demo-frame" onClick={()=>!touched && setTouched(true)} style={{ width:'100%' }}>
       {/* Browser chrome */}
       <div style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 14px', background:DM.sidebar, borderBottom:`1px solid ${DM.border}` }}>
         <div style={{ display:'flex', gap:6 }}>
@@ -360,7 +360,7 @@ const DemoApp = () => {
           <span style={{ width:10, height:10, borderRadius:'50%', background:'#febc2e' }}/>
           <span style={{ width:10, height:10, borderRadius:'50%', background:'#28c840' }}/>
         </div>
-        <div style={{ flex:1, background:DM.bg, borderRadius:6, padding:'5px 14px', fontSize:11, color:DM.textMuted, border:`1px solid ${DM.border}` }}>
+        <div style={{ flex:1, background:DM.bg, borderRadius:6, padding:'5px 14px', fontSize:11, color:DM.textMuted, border:`1px solid ${DM.border}`, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
           app.klubis.si/dashboard
         </div>
       </div>
@@ -379,7 +379,7 @@ const DemoApp = () => {
           ))}
         </div>
         {/* Content */}
-        <div style={{ flex:1, overflow:'auto', background:DM.bg, position:'relative' }}>
+        <div style={{ flex:1, minWidth:0, overflow:'auto', background:DM.bg, position:'relative' }}>
           <div key={view} className="demo-view-enter">
             {view === 'dashboard' && <DemoDashboard/>}
             {view === 'members' && <DemoClani/>}

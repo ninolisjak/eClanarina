@@ -144,8 +144,8 @@ function DemoDashboard() {
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10, marginBottom:18 }}>
         <DStat label="Aktivni člani"   value={<AnimatedNum target={127}/>}            hint="od 142 skupaj v klubu"   icon="users"    iconBg={DM.greenBg} iconFg={DM.green}/>
-        <DStat label="Skupaj prejeto"  value={<AnimatedNum target={4280} suffix=" €"/>} hint="iz plačanih članarin"  icon="trending" iconBg={DM.greenBg} iconFg={DM.green}/>
-        <DStat label="Dolg članov"     value={<AnimatedNum target={680}  suffix=" €"/>}  hint="8 zapadlih plačil"     icon="alert"    iconBg={DM.amberBg} iconFg={DM.amber}/>
+        <DStat label="Skupaj prejeto"  value={<AnimatedNum target={4280} suffix=" €" />} hint="iz plačanih članarin"  icon="trending" iconBg={DM.greenBg} iconFg={DM.green}/>
+        <DStat label="Dolg članov"     value={<AnimatedNum target={680}  suffix=" €" />}  hint="8 zapadlih plačil"     icon="alert"    iconBg={DM.amberBg} iconFg={DM.amber}/>
       </div>
       <h3 style={{ fontSize:14, fontWeight:700, color:DM.text, margin:"0 0 10px" }}>Kaj želite narediti?</h3>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:18 }}>
@@ -388,7 +388,7 @@ function DemoToast({ msg, vis }: { msg: string; vis: boolean }) {
 /* ─── Main DemoApp ─── */
 type View = "dashboard" | "members" | "payments";
 const VIEWS: View[] = ["dashboard", "members", "payments"];
-const TOAST_MSGS = ["Plačilo prejeto: Janez Novak — €30", "Opomnik poslan: 3 članom", "Nov član dodan: Peter Vidmar", "UPN koda prenesena"];
+const TOAST_MSGS = ["Plačilo prejeto: Janez Novak — 30 €", "Opomnik poslan: 3 članom", "Nov član dodan: Peter Vidmar", "UPN koda prenesena"];
 
 export default function DemoApp() {
   const [view, setView] = useState<View>("dashboard");
@@ -422,7 +422,7 @@ export default function DemoApp() {
   ];
 
   return (
-    <div className="demo-frame" onClick={() => !touched && setTouched(true)}>
+    <div className="demo-frame" onClick={() => !touched && setTouched(true)} style={{ width: "100%" }}>
       {/* Browser chrome */}
       <div style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 14px", background:DM.sidebar, borderBottom:`1px solid ${DM.border}` }}>
         <div style={{ display:"flex", gap:6 }}>
@@ -430,12 +430,12 @@ export default function DemoApp() {
           <span style={{ width:10, height:10, borderRadius:"50%", background:"#febc2e", display:"block" }}/>
           <span style={{ width:10, height:10, borderRadius:"50%", background:"#28c840", display:"block" }}/>
         </div>
-        <div style={{ flex:1, background:DM.bg, borderRadius:6, padding:"5px 14px", fontSize:11, color:DM.textMuted, border:`1px solid ${DM.border}` }}>
+        <div style={{ flex:1, background:DM.bg, borderRadius:6, padding:"5px 14px", fontSize:11, color:DM.textMuted, border:`1px solid ${DM.border}`, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
           app.klubis.si/dashboard
         </div>
       </div>
       {/* App body */}
-      <div style={{ display:"flex", height:430 }}>
+      <div style={{ display:"flex", height:500 }}>
         {/* Sidebar */}
         <div style={{ width:54, flexShrink:0, background:DM.sidebar, borderRight:`1px solid ${DM.border}`, display:"flex", flexDirection:"column", alignItems:"center", paddingTop:10, gap:2 }}>
           <div style={{ width:30, height:30, marginBottom:10, borderRadius:8, overflow:"hidden" }}>
@@ -449,7 +449,7 @@ export default function DemoApp() {
           ))}
         </div>
         {/* Content */}
-        <div style={{ flex:1, overflow:"auto", background:DM.bg, position:"relative" }}>
+        <div style={{ flex:1, minWidth:0, overflow:"auto", background:DM.bg, position:"relative" }}>
           <div key={view} className="demo-view-enter">
             {view === "dashboard" && <DemoDashboard/>}
             {view === "members"   && <DemoClani/>}

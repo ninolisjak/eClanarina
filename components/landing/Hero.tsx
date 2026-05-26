@@ -35,7 +35,7 @@ export default function Hero() {
       <div aria-hidden className="absolute top-[-80px] right-[10%] w-[420px] h-[420px] rounded-full bg-[#f0fdf4] pointer-events-none" style={{ filter:"blur(80px)", opacity:0.6 }} />
 
       <div className="relative max-w-[1120px] mx-auto px-6 w-full">
-        <div className="grid lg:grid-cols-[1fr_1.2fr] gap-10 items-center">
+        <div className="grid lg:grid-cols-[1fr_1.45fr] gap-10 items-center">
 
           {/* Left column */}
           <div style={revealLeft(vis)}>
@@ -98,7 +98,7 @@ export default function Hero() {
           </div>
 
           {/* Right column — demo */}
-          <div ref={demoRef} style={{ perspective:"1200px" }}>
+          <div ref={demoRef} style={{ perspective:"1200px", minWidth:0, overflow:"hidden" }}>
             <div style={{ ...revealScale(vis, 0.15), transform: vis ? `translateY(${pOffset}px)` : "scale(0.92) blur(6px)" }}>
               <DemoApp/>
             </div>
