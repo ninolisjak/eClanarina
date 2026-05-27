@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getKlubId } from "@/lib/supabase/queries";
 import { claniTag, placilaTag } from "@/lib/supabase/cache";
 
@@ -53,7 +54,7 @@ export async function odstraniClana(clanId: string): Promise<{ napaka?: string }
   // Verify the member belongs to this club before deleting
   const { data: clan } = await supabase
     .from("clani")
-    .select("id")
+    .select("id, user_id")
     .eq("id", clanId)
     .eq("klub_id", klubId)
     .single();
@@ -61,6 +62,12 @@ export async function odstraniClana(clanId: string): Promise<{ napaka?: string }
   if (!clan) return { napaka: "Član ne obstaja ali nimate dostopa." };
 
   const { error } = await supabase.from("clani").delete().eq("id", clanId);
+
+  // GDPR right-to-erasure: delete linked auth user if one exists
+  if (!error && clan.user_id) {
+    const admin = createAdminClient();
+    await admin.auth.admin.deleteUser(clan.user_id);
+  }
 
   if (error) return { napaka: error.message };
 

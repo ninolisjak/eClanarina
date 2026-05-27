@@ -226,28 +226,22 @@ export interface KlubRow {
 export async function fetchAllKlubi(): Promise<KlubRow[]> {
   const admin = createAdminClient();
 
-  const [klubiRes, claniRes, placilaRes] = await Promise.all([
-    admin.from("klubi").select("id, ime, email, created_at").order("created_at", { ascending: false }),
-    admin.from("clani").select("klub_id"),
-    admin.from("placila").select("klub_id"),
-  ]);
+  const klubiRes = await admin
+    .from("klubi")
+    .select(`
+      id, ime, email, created_at,
+      clani(count),
+      placila(count)
+    `)
+    .order("created_at", { ascending: false });
 
-  const claniMap = new Map<string, number>();
-  for (const c of claniRes.data ?? []) {
-    claniMap.set(c.klub_id, (claniMap.get(c.klub_id) ?? 0) + 1);
-  }
-  const placilaMap = new Map<string, number>();
-  for (const p of placilaRes.data ?? []) {
-    placilaMap.set(p.klub_id, (placilaMap.get(p.klub_id) ?? 0) + 1);
-  }
-
-  return (klubiRes.data ?? []).map((k) => ({
+  return (klubiRes.data ?? []).map((k: any) => ({
     id: k.id,
     ime: k.ime,
     email: k.email,
     created_at: k.created_at,
-    steviloCLanov: claniMap.get(k.id) ?? 0,
-    steviloPLacil: placilaMap.get(k.id) ?? 0,
+    steviloCLanov: k.clani?.[0]?.count ?? 0,
+    steviloPLacil: k.placila?.[0]?.count ?? 0,
   }));
 }
 

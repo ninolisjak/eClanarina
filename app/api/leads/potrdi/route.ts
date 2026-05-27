@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { logEvent } from "@/lib/superadmin-log";
+import { sendMail } from "@/lib/mailer";
+import { welcomeHtml } from "@/lib/emails/onboarding";
 
 function esc(s: string): string {
   return s
@@ -148,6 +150,13 @@ export async function GET(req: Request) {
     .eq("id", lead.id);
 
   await logEvent("lead_event", "/api/leads/potrdi", `Prijava dokončana: ${lead.ime_kluba} (${lead.email})`, { lead_id: lead.id, email: lead.email });
+
+  // Welcome email — fire and forget, never block the response
+  sendMail({
+    to: lead.email,
+    subject: `Dobrodošli na klubis.si — kako začeti`,
+    html: welcomeHtml(lead.ime, lead.ime_kluba, appUrl),
+  }).catch(() => {/* silent — non-critical */});
 
   return new Response(
     htmlPage(
