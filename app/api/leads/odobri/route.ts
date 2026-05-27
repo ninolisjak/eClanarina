@@ -1,6 +1,8 @@
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { randomBytes } from "crypto";
 import { sendMail, isMailerConfigured } from "@/lib/mailer";
+import { leadApprovedHtml } from "@/lib/emails/lead-approved";
+import { logEvent } from "@/lib/superadmin-log";
 
 function esc(s: string): string {
   return s
@@ -74,6 +76,8 @@ export async function GET(req: Request) {
       .update({ status: "rejected", rejected_at: new Date().toISOString() })
       .eq("id", lead.id);
 
+    await logEvent("lead_event", "/api/leads/odobri", `Prijava zavrnjena (email link): ${lead.ime_kluba}`, { lead_id: lead.id });
+
     return new Response(
       htmlPage(
         "Zavrnjeno",
@@ -104,25 +108,7 @@ export async function GET(req: Request) {
   }
 
   const confirmUrl = `${appUrl}/api/leads/potrdi?token=${userConfirmToken}`;
-
-  const userHtml = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto;">
-      <h2 style="color: #16a34a;">Dobrodošli na klubis.si, ${esc(lead.ime)}!</h2>
-      <p style="color: #475569; line-height: 1.6;">
-        Vaša prijava za <strong>${esc(lead.ime_kluba)}</strong> je bila odobrena.
-      </p>
-      <p style="color: #475569; line-height: 1.6;">
-        Za dokončanje registracije kliknite spodnji gumb. Po potrditvi vam bomo poslali povezavo za prvo prijavo.
-      </p>
-      <p style="margin: 32px 0;">
-        <a href="${confirmUrl}" style="display: inline-block; background: #16a34a; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600;">Potrdi email in dokončaj registracijo</a>
-      </p>
-      <p style="color: #94a3b8; font-size: 12px;">
-        Če gumb ne deluje, kopirajte to povezavo v brskalnik:<br/>
-        <span style="word-break: break-all;">${confirmUrl}</span>
-      </p>
-    </div>
-  `;
+  const userHtml = leadApprovedHtml(lead.ime, lead.ime_kluba, confirmUrl);
 
   const mailResult = await sendMail({
     to: lead.email,
@@ -131,6 +117,7 @@ export async function GET(req: Request) {
   });
 
   if (!mailResult.ok) {
+    await logEvent("api_error", "/api/leads/odobri", "Mail po odobritvi ni bil poslan", { lead_id: lead.id, error: mailResult.error });
     return new Response(
       htmlPage(
         "Napaka",
@@ -140,6 +127,8 @@ export async function GET(req: Request) {
       { status: 500, headers: { "content-type": "text/html; charset=utf-8" } }
     );
   }
+
+  await logEvent("lead_event", "/api/leads/odobri", `Prijava odobrena (email link): ${lead.ime_kluba} (${lead.email})`, { lead_id: lead.id });
 
   return new Response(
     htmlPage(

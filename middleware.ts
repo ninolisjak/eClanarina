@@ -34,6 +34,23 @@ export async function middleware(request: NextRequest) {
   // Refresh session (important – do not remove)
   const { data: { user } } = await supabase.auth.getUser();
 
+  // Superadmin panel — email whitelist only, no Supabase role needed
+  if (path.startsWith("/superadmin")) {
+    if (!user) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/prijava";
+      return NextResponse.redirect(url);
+    }
+    const allowed = (process.env.SUPERADMIN_EMAILS ?? "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    if (!allowed.includes(user.email?.toLowerCase() ?? "")) {
+      return new NextResponse("Forbidden", { status: 403 });
+    }
+    return supabaseResponse;
+  }
+
   const isAuthPage = path.startsWith("/prijava") || path.startsWith("/registracija");
   const isDashboard = path.startsWith("/dashboard");
   const isOnboarding = path.startsWith("/onboarding");

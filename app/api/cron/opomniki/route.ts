@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
+import { logEvent } from "@/lib/superadmin-log";
 
 // Vercel Cron calls this with GET. Secured by CRON_SECRET header.
 export async function GET(req: Request) {
@@ -127,6 +128,13 @@ export async function GET(req: Request) {
       skupajPoslano++;
     }
   }
+
+  await logEvent(
+    "cron_result",
+    "/api/cron/opomniki",
+    `Opomniki: ${skupajPoslano} poslano, ${napake.length} napak`,
+    { skupajPoslano, napake }
+  );
 
   return NextResponse.json({ poslano: skupajPoslano, napake });
 }

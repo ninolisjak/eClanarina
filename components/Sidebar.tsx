@@ -11,6 +11,7 @@ import {
   Layers,
   Settings,
   HelpCircle,
+  ShieldCheck,
 } from "lucide-react";
 import type { Dovoljenja } from "@/lib/auth/roles";
 
@@ -23,9 +24,13 @@ const nav = [
   { href: "/dashboard/nastavitve", label: "Nastavitve",icon: Settings,      tour: "nastavitve",show: (d: Dovoljenja) => d.nastavitve },
 ];
 
-export default function Sidebar({ perms }: { perms: Dovoljenja }) {
+export default function Sidebar({ perms, userEmail = "" }: { perms: Dovoljenja; userEmail?: string }) {
   const pathname = usePathname();
   const visibleNav = nav.filter((item) => item.show(perms));
+
+  const superadminEmails = (process.env.NEXT_PUBLIC_SUPERADMIN_EMAILS ?? "")
+    .split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const isSuperadmin = superadminEmails.includes(userEmail.toLowerCase());
 
   return (
     <aside className="hidden lg:flex flex-col w-72 shrink-0 h-screen sticky top-0
@@ -77,7 +82,7 @@ export default function Sidebar({ perms }: { perms: Dovoljenja }) {
         })}
       </nav>
 
-      <div className="p-4 border-t border-navy-100 dark:border-dc-400/30">
+      <div className="p-4 border-t border-navy-100 dark:border-dc-400/30 space-y-1">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event("klubis:start-tour"))}
@@ -88,6 +93,17 @@ export default function Sidebar({ perms }: { perms: Dovoljenja }) {
           <HelpCircle className="w-5 h-5 text-navy-400 dark:text-dc-200" />
           Vodič po aplikaciji
         </button>
+        {isSuperadmin && (
+          <Link
+            href="/superadmin"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium
+                       text-rose-600 hover:bg-rose-50
+                       dark:text-rose-400 dark:hover:bg-rose-900/20 transition"
+          >
+            <ShieldCheck className="w-5 h-5" />
+            Superadmin
+          </Link>
+        )}
       </div>
     </aside>
   );

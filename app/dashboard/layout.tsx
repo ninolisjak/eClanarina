@@ -57,7 +57,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen flex">
       <ClubThemeStyle primary={barve?.barva_primary} secondary={barve?.barva_secondary} />
-      <Sidebar perms={perms} />
+      <Sidebar perms={perms} userEmail={user.email ?? ""} />
       <div className="flex-1 min-w-0 flex flex-col">
         <Topbar
           imeKluba={imeKluba}

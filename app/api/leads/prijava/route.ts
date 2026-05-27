@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { sendMail, isMailerConfigured } from "@/lib/mailer";
+import { logEvent } from "@/lib/superadmin-log";
 
 interface Body {
   email?: string;
@@ -131,13 +132,15 @@ export async function POST(req: Request) {
   });
 
   if (!adminResult.ok || !userResult.ok) {
-    // Lead ostane v DB tudi če mail spodleti — info ekipa lahko ročno potrdi.
     const err = !adminResult.ok ? adminResult.error : !userResult.ok ? userResult.error : "neznana napaka";
+    await logEvent("api_error", "/api/leads/prijava", "Mail ni bil poslan", { lead_id: lead.id, error: err });
     return NextResponse.json(
       { error: `Prijava shranjena, mail ni bil poslan: ${err}` },
       { status: 500 }
     );
   }
+
+  await logEvent("lead_event", "/api/leads/prijava", `Nova prijava: ${imeKluba} (${email})`, { lead_id: lead.id, ime_kluba: imeKluba, email });
 
   return NextResponse.json({ ok: true });
 }

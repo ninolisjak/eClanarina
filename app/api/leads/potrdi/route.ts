@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { logEvent } from "@/lib/superadmin-log";
 
 function esc(s: string): string {
   return s
@@ -101,6 +102,7 @@ export async function GET(req: Request) {
       },
     });
     if (createErr || !created.user) {
+      await logEvent("api_error", "/api/leads/potrdi", "Napaka pri ustvarjanju računa", { lead_id: lead.id, error: createErr?.message });
       return new Response(
         htmlPage(
           "Napaka",
@@ -125,6 +127,7 @@ export async function GET(req: Request) {
   });
 
   if (linkErr) {
+    await logEvent("api_error", "/api/leads/potrdi", "Napaka pri pošiljanju magic linka", { lead_id: lead.id, error: linkErr.message });
     return new Response(
       htmlPage(
         "Napaka",
@@ -143,6 +146,8 @@ export async function GET(req: Request) {
       user_confirm_token: null,
     })
     .eq("id", lead.id);
+
+  await logEvent("lead_event", "/api/leads/potrdi", `Prijava dokončana: ${lead.ime_kluba} (${lead.email})`, { lead_id: lead.id, email: lead.email });
 
   return new Response(
     htmlPage(
