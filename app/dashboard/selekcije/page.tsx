@@ -1,8 +1,6 @@
-export const dynamic = "force-dynamic";
-
-import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import { zahtevaj } from "@/lib/auth/guard";
+import { getCachedSelekcije, getCachedTrenerji } from "@/lib/supabase/cache";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import SelekcijaModal from "@/components/SelekcijaModal";
@@ -12,7 +10,6 @@ import { Users, Clock, UserCog, Layers, ChevronRight } from "lucide-react";
 export default async function SelekcijePage() {
   const { dovoljenja: perms } = await zahtevaj((d) => d.selekcije !== false);
   const lahkoUreja = perms.selekcije === "uredi";
-  const supabase = await createClient();
   const klubId = await getKlubId();
 
   type SelekcijaRow = {
@@ -21,13 +18,9 @@ export default async function SelekcijePage() {
   };
   type TrenerRow = { id: string; ime: string | null; priimek: string | null };
 
-  const [{ data: selekcijeRaw }, { data: trenerjiRaw }] = await Promise.all([
-    supabase
-      .from("selekcije")
-      .select("id, ime, trener, termin, trener_id, clani(count)")
-      .eq("klub_id", klubId)
-      .order("ime"),
-    supabase.from("profili").select("id, ime, priimek").eq("klub_id", klubId).eq("vloga", "trener"),
+  const [selekcijeRaw, trenerjiRaw] = await Promise.all([
+    getCachedSelekcije(klubId),
+    getCachedTrenerji(klubId),
   ]);
 
   const selekcije = (selekcijeRaw ?? []) as unknown as SelekcijaRow[];

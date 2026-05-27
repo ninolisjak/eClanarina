@@ -1,6 +1,5 @@
-export const dynamic = "force-dynamic";
-
 import { createClient } from "@/lib/supabase/server";
+import { getCachedClaniSimple, getCachedPlacilaSimple } from "@/lib/supabase/cache";
 import PageHeader from "@/components/PageHeader";
 import StatCard from "@/components/StatCard";
 import StatusBadge from "@/components/StatusBadge";
@@ -8,6 +7,7 @@ import { formatEUR, formatDate } from "@/lib/mockData";
 import {
   Users, AlertTriangle, TrendingUp,
   UserPlus, Send, QrCode, FileText, ArrowRight,
+  CheckCircle2, Circle,
 } from "lucide-react";
 
 export default async function DashboardPage() {
@@ -26,13 +26,30 @@ export default async function DashboardPage() {
   type ClanRow = { id: string; ime: string; priimek: string; email: string | null; status: string; selekcije: { ime: string } | null };
   type PlaciloRow = { id: string; znesek: number; namen: string | null; datum_zapadlosti: string | null; status: string; clani: { ime: string; priimek: string } | null };
 
-  const [{ data: claniRaw }, { data: placilaRaw }] = await Promise.all([
-    supabase.from("clani").select("id, ime, priimek, email, status, selekcije(ime)").eq("klub_id", klubId),
-    supabase.from("placila").select("id, znesek, namen, datum_zapadlosti, status, clani(ime, priimek)").eq("klub_id", klubId).order("created_at", { ascending: false }),
+  const [claniRaw, placilaRaw, klubRaw, tipiCountRaw] = await Promise.all([
+    getCachedClaniSimple(klubId),
+    getCachedPlacilaSimple(klubId),
+    supabase.from("klubi").select("ime, iban").eq("id", klubId).maybeSingle(),
+    supabase.from("tipi_clanarin").select("id", { count: "exact", head: true }).eq("klub_id", klubId),
   ]);
 
   const clani = (claniRaw ?? []) as unknown as ClanRow[];
   const placila = (placilaRaw ?? []) as unknown as PlaciloRow[];
+  const iban = (klubRaw.data as { iban: string | null } | null)?.iban ?? null;
+  const imaIban = !!(iban && iban.trim());
+  const imaClana = clani.length > 0;
+  const imaPlacilo = placila.length > 0;
+  const imaTip = (tipiCountRaw.count ?? 0) > 0;
+
+  const checklistSteps = [
+    { label: "Dodaj ime kluba", done: true, href: "/dashboard/nastavitve" },
+    { label: "Dodaj IBAN", done: imaIban, href: "/dashboard/nastavitve" },
+    { label: "Dodaj tip članarine", done: imaTip, href: "/dashboard/nastavitve" },
+    { label: "Dodaj prvega člana", done: imaClana, href: "/dashboard/clani" },
+    { label: "Ustvari prvo plačilo", done: imaPlacilo, href: "/dashboard/placila" },
+  ];
+  const doneCount = checklistSteps.filter((s) => s.done).length;
+  const showChecklist = doneCount < 5;
 
   const aktivni = clani.filter((m) => m.status === "aktiven").length;
   const zapadli = placila.filter((p) => p.status === "zapadlo");
@@ -47,6 +64,36 @@ export default async function DashboardPage() {
         title={`Dober dan, ${imeUporabnika}`}
         description="Tukaj je hiter pregled vašega kluba. Spodaj je tisto, kar potrebuje vašo pozornost."
       />
+
+      {/* Setup checklist */}
+      {showChecklist && (
+        <div className="card p-6 mb-8">
+          <div className="mb-4">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Vzpostavite vaš klub</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{doneCount}/5 korakov dokončanih</p>
+          </div>
+          <div className="space-y-2">
+            {checklistSteps.map((step) => (
+              <a
+                key={step.label}
+                href={step.done ? "#" : step.href}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+                  step.done
+                    ? "text-slate-400 dark:text-slate-600 cursor-default pointer-events-none"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                }`}
+              >
+                {step.done
+                  ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  : <Circle className="w-5 h-5 text-slate-300 dark:text-slate-600 shrink-0" />
+                }
+                <span className={step.done ? "line-through" : ""}>{step.label}</span>
+                {!step.done && <ArrowRight className="w-4 h-4 ml-auto text-slate-400" />}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* TOP PRIORITY */}
       {zapadli.length > 0 && (

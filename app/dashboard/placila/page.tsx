@@ -1,8 +1,6 @@
-export const dynamic = "force-dynamic";
-
-import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import { zahtevaj } from "@/lib/auth/guard";
+import { getCachedPlacila, getCachedClaniForPlacila, getCachedTipiForPlacila, getCachedKlubInfo } from "@/lib/supabase/cache";
 import PageHeader from "@/components/PageHeader";
 import AddPlaciloModal from "@/components/AddPlaciloModal";
 import PlacilaExportButton from "@/components/PlacilaExportButton";
@@ -12,7 +10,6 @@ import { QrCode, Send, CheckCircle2, XCircle, Wallet } from "lucide-react";
 
 export default async function PlacilaPage() {
   await zahtevaj((d) => d.placila);
-  const supabase = await createClient();
   const klubId = await getKlubId();
 
   type PlaciloRow = {
@@ -24,32 +21,18 @@ export default async function PlacilaPage() {
   type TipRow  = { id: string; ime: string; cena: number };
   type KlubRow = { ime: string; iban: string | null; naslov: string | null; posta: string | null };
 
-  const [{ data: placilaRaw }, { data: claniRaw }, { data: tipiRaw }, { data: klubRaw }] = await Promise.all([
-    supabase
-      .from("placila")
-      .select("id, znesek, namen, sklic, datum_placila, datum_zapadlosti, status, clani(ime, priimek)")
-      .eq("klub_id", klubId)
-      .order("datum_zapadlosti", { ascending: false }),
-    supabase
-      .from("clani")
-      .select("id, ime, priimek, tip_clanarine_id")
-      .eq("klub_id", klubId)
-      .order("priimek"),
-    supabase
-      .from("tipi_clanarin")
-      .select("id, ime, cena")
-      .eq("klub_id", klubId),
-    supabase
-      .from("klubi")
-      .select("ime, iban, naslov, posta")
-      .eq("id", klubId)
-      .maybeSingle(),
+  const [placilaRaw, claniRaw, tipiRaw, klubRaw] = await Promise.all([
+    getCachedPlacila(klubId),
+    getCachedClaniForPlacila(klubId),
+    getCachedTipiForPlacila(klubId),
+    getCachedKlubInfo(klubId),
   ]);
 
   const seznam = (placilaRaw ?? []) as unknown as PlaciloRow[];
   const clani  = (claniRaw  ?? []) as unknown as ClanRow[];
   const tipi   = (tipiRaw   ?? []) as unknown as TipRow[];
   const klub   = (klubRaw   ?? { ime: "", iban: null, naslov: null, posta: null }) as KlubRow;
+  const hasIban = !!(klub.iban && klub.iban.trim());
 
   const placana   = seznam.filter(p => p.status === "placano");
   const zapadli   = seznam.filter(p => p.status === "zapadlo");
@@ -65,7 +48,7 @@ export default async function PlacilaPage() {
         actions={
           <>
             <PlacilaExportButton seznam={seznam} />
-            <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} />
+            <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} hasIban={hasIban} />
           </>
         }
       />
@@ -135,11 +118,14 @@ export default async function PlacilaPage() {
         <div className="card p-12 text-center">
           <div className="flex justify-center mb-4"><Wallet className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
           <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50 mb-2">Še ni plačil</h2>
-          <p className="text-base text-navy-500 dark:text-dc-200 mb-6">
-            Kliknite "Novo plačilo" in zabeležite prvo plačilo članarine.
+          <p className="text-base text-navy-500 dark:text-dc-200 mb-2">
+            Plačila vam omogočajo sledenje članarinam in generiranje UPN QR kod za vsak račun.
+          </p>
+          <p className="text-sm text-navy-400 dark:text-dc-300 mb-6">
+            Ustvarite prvo plačilo in ga pošljite članu z enim klikom.
           </p>
           <div className="flex justify-center">
-            <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} />
+            <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} hasIban={hasIban} />
           </div>
         </div>
       ) : (

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
-import { User, Building2, Wallet, CheckCircle2, ArrowRight, ArrowLeft } from "lucide-react";
+import { User, Building2, Wallet, CheckCircle2, ArrowRight, ArrowLeft, Info } from "lucide-react";
 
 interface Props {
   klubId: string;
@@ -210,9 +210,13 @@ export default function OnboardingWizard({ klubId, imeKluba, userId, imeUporabni
                 </div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Plačilne informacije</h2>
               </div>
-              <p className="text-base text-slate-500 dark:text-slate-400 mb-6">
+              <p className="text-base text-slate-500 dark:text-slate-400 mb-4">
                 Potrebujemo za generiranje UPN QR kod. Lahko dodate kasneje v Nastavitvah.
               </p>
+              <div className="flex items-start gap-3 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-300 mb-5">
+                <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>IBAN je potreben za generiranje UPN QR kod za vaše člane.</span>
+              </div>
               <form onSubmit={(e) => { e.preventDefault(); saveKlubAndAdvance(placilo, 4); }} className="space-y-5">
                 <div className="space-y-4">
                   <div>

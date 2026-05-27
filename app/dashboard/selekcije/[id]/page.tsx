@@ -1,8 +1,7 @@
-export const dynamic = "force-dynamic";
-
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import { zahtevaj } from "@/lib/auth/guard";
+import { getCachedSelekcijeOptions, getCachedTipiOptions, getCachedTrenerji } from "@/lib/supabase/cache";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
@@ -30,7 +29,7 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
   };
   type OptionRow = { id: string; ime: string };
 
-  const [{ data: selekcijaRaw }, { data: claniRaw }, { data: selekcijeRaw }, { data: tipiRaw }, { data: trenerjiRaw }] = await Promise.all([
+  const [{ data: selekcijaRaw }, { data: claniRaw }, selekcijeRaw, tipiRaw, trenerjiRaw] = await Promise.all([
     supabase.from("selekcije").select("id, ime, trener, termin, trener_id").eq("id", id).eq("klub_id", klubId).maybeSingle(),
     supabase
       .from("clani")
@@ -38,18 +37,18 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
       .eq("klub_id", klubId)
       .eq("selekcija_id", id)
       .order("priimek"),
-    supabase.from("selekcije").select("id, ime").eq("klub_id", klubId).order("ime"),
-    supabase.from("tipi_clanarin").select("id, ime").eq("klub_id", klubId).order("ime"),
-    supabase.from("profili").select("id, ime, priimek").eq("klub_id", klubId).eq("vloga", "trener"),
+    getCachedSelekcijeOptions(klubId),
+    getCachedTipiOptions(klubId),
+    getCachedTrenerji(klubId),
   ]);
 
   if (!selekcijaRaw) notFound();
 
   const selekcija = selekcijaRaw as SelekcijaRow;
   const seznam = (claniRaw ?? []) as unknown as ClanRow[];
-  const selekcije = (selekcijeRaw ?? []) as unknown as OptionRow[];
-  const tipi = (tipiRaw ?? []) as unknown as OptionRow[];
-  const trenerji = ((trenerjiRaw ?? []) as unknown as TrenerRow[]).map((t) => ({
+  const selekcije = (selekcijeRaw as unknown as OptionRow[]);
+  const tipi = (tipiRaw as unknown as OptionRow[]);
+  const trenerji = (trenerjiRaw as unknown as TrenerRow[]).map((t) => ({
     id: t.id,
     ime: [t.ime, t.priimek].filter(Boolean).join(" ") || "Neimenovan trener",
   }));

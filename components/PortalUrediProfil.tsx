@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { urediClana } from "@/app/actions/claniMutations";
 import { Pencil, X, Loader2, Check } from "lucide-react";
 
 interface Props {
@@ -22,11 +22,10 @@ export default function PortalUrediProfil({ clanId, telefon, email }: Props) {
     setLoading(true);
     setNapaka(null);
 
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("clani")
-      .update({ telefon: noviTelefon || null, email: noviEmail || null })
-      .eq("id", clanId);
+    const { napaka: error } = await urediClana(clanId, {
+      telefon: noviTelefon || null,
+      email: noviEmail || null,
+    });
 
     setLoading(false);
     if (error) {

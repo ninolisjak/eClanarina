@@ -1,8 +1,7 @@
-export const dynamic = "force-dynamic";
-
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import { zahtevaj } from "@/lib/auth/guard";
+import { getCachedKlub, getCachedTipiClanarin } from "@/lib/supabase/cache";
 import PageHeader from "@/components/PageHeader";
 import NastavitveForm from "@/components/NastavitveForm";
 import TipiClanarinManager from "@/components/TipiClanarinManager";
@@ -35,9 +34,9 @@ export default async function NastavitvePage() {
 
   type Oseba = { id: string; ime: string | null; priimek: string | null; vloga: string };
 
-  const [{ data: klubRaw }, { data: tipiRaw }, { data: opomnikiRaw }, { data: osebjeRaw }] = await Promise.all([
-    supabase.from("klubi").select("*").eq("id", klubId).maybeSingle(),
-    supabase.from("tipi_clanarin").select("id, ime, cena, obdobje, opis").eq("klub_id", klubId).order("ime"),
+  const [klubRaw, tipiRaw, { data: opomnikiRaw }, { data: osebjeRaw }] = await Promise.all([
+    getCachedKlub(klubId),
+    getCachedTipiClanarin(klubId),
     supabase.from("opomniki_nastavitve").select("aktiven, dni_pred, poslji_zapadle, predmet, besedilo").eq("klub_id", klubId).maybeSingle(),
     supabase.from("profili").select("id, ime, priimek, vloga").eq("klub_id", klubId).order("vloga"),
   ]);

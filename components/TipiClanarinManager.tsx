@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { dodajTipClanarine, urediTipClanarine, zbrisiTipClanarine } from "@/app/actions/nastavitve";
 import { Plus, Pencil, Trash2, Wallet } from "lucide-react";
 import Modal from "./Modal";
 
@@ -78,23 +78,14 @@ export default function TipiClanarinManager({ klubId, tipi }: Props) {
     }
 
     setLoading(true);
-    const supabase = createClient();
-
-    const payload = {
-      klub_id: klubId,
-      ime: form.ime,
-      cena: cenaNum,
-      obdobje: form.obdobje,
-      opis: form.opis || null,
-    };
-
-    const { error } = editing
-      ? await supabase.from("tipi_clanarin").update(payload).eq("id", editing.id)
-      : await supabase.from("tipi_clanarin").insert(payload);
+    const payload = { ime: form.ime, cena: cenaNum, obdobje: form.obdobje, opis: form.opis || null };
+    const { napaka: error } = editing
+      ? await urediTipClanarine(editing.id, payload)
+      : await dodajTipClanarine(payload);
 
     setLoading(false);
     if (error) {
-      setNapaka("Napaka: " + error.message);
+      setNapaka("Napaka: " + error);
       return;
     }
     close();
@@ -103,10 +94,9 @@ export default function TipiClanarinManager({ klubId, tipi }: Props) {
 
   const handleDelete = async (t: Tip) => {
     if (!confirm(`Zbrisati tip "${t.ime}"? Člani s tem tipom bodo ostali brez tipa članarine.`)) return;
-    const supabase = createClient();
-    const { error } = await supabase.from("tipi_clanarin").delete().eq("id", t.id);
+    const { napaka: error } = await zbrisiTipClanarine(t.id);
     if (error) {
-      alert("Napaka: " + error.message);
+      alert("Napaka: " + error);
       return;
     }
     router.refresh();

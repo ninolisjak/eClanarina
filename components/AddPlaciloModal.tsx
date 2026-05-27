@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { Plus, CreditCard } from "lucide-react";
+import { dodajPlacilo } from "@/app/actions/placila";
+import { Plus, CreditCard, AlertTriangle } from "lucide-react";
 import Modal from "./Modal";
 
 interface Clan { id: string; ime: string; priimek: string; tip_clanarine_id: string | null; }
@@ -13,6 +13,7 @@ interface Props {
   klubId: string;
   clani: Clan[];
   tipi: Tip[];
+  hasIban?: boolean;
 }
 
 const empty = {
@@ -25,7 +26,7 @@ const empty = {
   status: "neplacano",
 };
 
-export default function AddPlaciloModal({ klubId, clani, tipi }: Props) {
+export default function AddPlaciloModal({ klubId, clani, tipi, hasIban = true }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(empty);
@@ -66,9 +67,7 @@ export default function AddPlaciloModal({ klubId, clani, tipi }: Props) {
     }
 
     setLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase.from("placila").insert({
-      klub_id: klubId,
+    const { napaka: error } = await dodajPlacilo({
       clan_id: form.clan_id,
       znesek: cenaNum,
       namen: form.namen || null,
@@ -80,7 +79,7 @@ export default function AddPlaciloModal({ klubId, clani, tipi }: Props) {
 
     setLoading(false);
     if (error) {
-      setNapaka("Napaka: " + error.message);
+      setNapaka("Napaka: " + error);
       return;
     }
     close();
@@ -102,6 +101,17 @@ export default function AddPlaciloModal({ klubId, clani, tipi }: Props) {
         size="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-5">
+          {!hasIban && (
+            <div className="flex items-center gap-3 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>
+                Ni nastavljenega IBANa.{" "}
+                <a href="/dashboard/nastavitve" className="font-semibold underline hover:no-underline">
+                  Pojdi na nastavitve →
+                </a>
+              </span>
+            </div>
+          )}
           <div>
             <label className="block text-base font-semibold mb-2">Član *</label>
             <select required className="input" value={form.clan_id} onChange={onClanChange}>

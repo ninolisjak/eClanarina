@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { posodobiKlub } from "@/app/actions/nastavitve";
 import { Building2, Wallet, Palette, Save, CheckCircle2, RotateCcw } from "lucide-react";
 
 interface Klub {
@@ -70,28 +70,24 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
     const cleanSecondary = form.barva_secondary && isHex(form.barva_secondary) ? form.barva_secondary : null;
 
     setLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("klubi")
-      .update({
-        ime: form.ime,
-        email: form.email || null,
-        telefon: form.telefon || null,
-        naslov: form.naslov || null,
-        posta: form.posta || null,
-        davcna_stevilka: form.davcna_stevilka || null,
-        iban: form.iban || null,
-        banka: form.banka || null,
-        bic: form.bic || null,
-        barva_primary:   cleanPrimary,
-        barva_secondary: cleanSecondary,
-      })
-      .eq("id", klub.id);
+    const { napaka: error } = await posodobiKlub({
+      ime: form.ime,
+      email: form.email || null,
+      telefon: form.telefon || null,
+      naslov: form.naslov || null,
+      posta: form.posta || null,
+      davcna_stevilka: form.davcna_stevilka || null,
+      iban: form.iban || null,
+      banka: form.banka || null,
+      bic: form.bic || null,
+      barva_primary:   cleanPrimary,
+      barva_secondary: cleanSecondary,
+    });
 
     setLoading(false);
 
     if (error) {
-      setNapaka("Napaka pri shranjevanju: " + error.message);
+      setNapaka("Napaka pri shranjevanju: " + error);
       return;
     }
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { dodajClana } from "@/app/actions/claniMutations";
 import { UserPlus, X, AlertCircle, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
@@ -86,9 +86,7 @@ export default function AddClanModal({ klubId, selekcije, tipi, defaultSelekcija
     setNapaka("");
     setLoading(true);
 
-    const supabase = createClient();
-    const { error } = await supabase.from("clani").insert({
-      klub_id: klubId,
+    const { napaka: error } = await dodajClana({
       ime: form.ime,
       priimek: form.priimek,
       email: form.email || null,
@@ -97,10 +95,11 @@ export default function AddClanModal({ klubId, selekcije, tipi, defaultSelekcija
       selekcija_id: form.selekcija_id || null,
       tip_clanarine_id: form.tip_clanarine_id || null,
       status: form.status,
+      datum_vpisa: new Date().toISOString().slice(0, 10),
     });
 
     setLoading(false);
-    if (error) { setNapaka("Napaka: " + error.message); return; }
+    if (error) { setNapaka("Napaka: " + error); return; }
     close();
     router.refresh();
   };

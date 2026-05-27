@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, FileSpreadsheet, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Upload, FileSpreadsheet, AlertCircle, CheckCircle2, Download } from "lucide-react";
 import * as XLSX from "xlsx";
 import Modal from "./Modal";
 import { uvozClane, type ClanImportRow } from "@/app/actions/clani";
@@ -133,7 +133,27 @@ export default function ClaniImportButton() {
           {/* Instructions */}
           {!result && (
             <div className="rounded-xl border border-navy-100 dark:border-dc-700 p-4 bg-navy-50 dark:bg-dc-700/50 text-sm text-navy-700 dark:text-dc-100 space-y-1">
-              <p className="font-semibold mb-1">Navodila za uvoz</p>
+              <div className="flex items-center justify-between mb-1">
+                <p className="font-semibold">Navodila za uvoz</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.aoa_to_sheet([
+                      ["Ime", "Priimek", "Email", "Telefon", "Datum rojstva", "Status"],
+                      ["Janez", "Novak", "janez.novak@email.si", "+386 31 123 456", "15. 03. 1990", "aktiven"],
+                      ["Ana", "Kovač", "ana.kovac@email.si", "+386 41 987 654", "22. 07. 1985", "aktiven"],
+                      ["# Status vrednosti:", "aktiven", "neaktiven", "v_mirovanju", "", ""],
+                    ]);
+                    XLSX.utils.book_append_sheet(wb, ws, "Člani");
+                    XLSX.writeFile(wb, "predloga_uvoz_clanov.xlsx");
+                  }}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Prenesi predlogo
+                </button>
+              </div>
               <p>Datoteka mora vsebovati stolpce: <strong>Ime</strong> in <strong>Priimek</strong> (obvezna).</p>
               <p>Neobvezni stolpci: <strong>Email</strong>, <strong>Telefon</strong>, <strong>Datum rojstva</strong>, <strong>Status</strong>.</p>
               <p>Status: <code className="font-mono bg-navy-100 dark:bg-dc-600 px-1 rounded">aktiven</code> · <code className="font-mono bg-navy-100 dark:bg-dc-600 px-1 rounded">neaktiven</code> · <code className="font-mono bg-navy-100 dark:bg-dc-600 px-1 rounded">v_mirovanju</code></p>

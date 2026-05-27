@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { urediClaneKulkrat } from "@/app/actions/claniMutations";
 import { Users } from "lucide-react";
 import Modal from "./Modal";
 
@@ -53,13 +53,12 @@ export default function BulkEditModal({ open, ids, selekcije, tipi, onClose, def
     if (selekcija_id !== "") patch.selekcija_id = selekcija_id === "null_val" ? null : selekcija_id;
     if (tip_clanarine_id !== "") patch.tip_clanarine_id = tip_clanarine_id === "null_val" ? null : tip_clanarine_id;
 
-    const supabase = createClient();
-    const { error } = await supabase.from("clani").update(patch).in("id", ids);
+    const { napaka: error } = await urediClaneKulkrat(ids, patch);
 
     setLoading(false);
 
     if (error) {
-      setNapaka("Napaka: " + error.message);
+      setNapaka("Napaka: " + error);
       return;
     }
 

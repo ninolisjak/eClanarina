@@ -34,7 +34,7 @@ export default function SelekcijaActions({ klubId, selekcija, trenerji = [], var
   const handleDelete = async () => {
     if (!confirm(`Zbrisati selekcijo "${selekcija.ime}"? Člani v tej selekciji bodo ostali brez selekcije.`)) return;
     setDeleting(true);
-    const { error } = await zbrisiSelekcijo(selekcija.id);
+    const { error } = await zbrisiSelekcijo(selekcija.id, klubId);
     setDeleting(false);
     if (error) {
       alert("Napaka: " + error);

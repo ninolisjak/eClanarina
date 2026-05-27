@@ -1,8 +1,6 @@
-export const dynamic = "force-dynamic";
-
-import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
 import { zahtevaj } from "@/lib/auth/guard";
+import { getCachedClani, getCachedSelekcijeOptions, getCachedTipiOptions } from "@/lib/supabase/cache";
 import PageHeader from "@/components/PageHeader";
 import AddClanModal from "@/components/AddClanModal";
 import ClaniTable from "@/components/ClaniTable";
@@ -13,7 +11,6 @@ import { Users } from "lucide-react";
 export default async function ClaniPage() {
   const { dovoljenja: perms } = await zahtevaj((d) => d.clani !== false);
   const lahkoUreja = perms.clani === "uredi";
-  const supabase = await createClient();
   const klubId = await getKlubId();
 
   type ClanRow = {
@@ -27,14 +24,10 @@ export default async function ClaniPage() {
 
   type OptionRow = { id: string; ime: string };
 
-  const [{ data: claniRaw }, { data: selekcijeRaw }, { data: tipiRaw }] = await Promise.all([
-    supabase
-      .from("clani")
-      .select("id, ime, priimek, email, telefon, datum_rojstva, status, datum_vpisa, selekcija_id, tip_clanarine_id, user_id, selekcije(ime), tipi_clanarin(ime, cena)")
-      .eq("klub_id", klubId)
-      .order("priimek"),
-    supabase.from("selekcije").select("id, ime").eq("klub_id", klubId).order("ime"),
-    supabase.from("tipi_clanarin").select("id, ime").eq("klub_id", klubId).order("ime"),
+  const [claniRaw, selekcijeRaw, tipiRaw] = await Promise.all([
+    getCachedClani(klubId),
+    getCachedSelekcijeOptions(klubId),
+    getCachedTipiOptions(klubId),
   ]);
 
   const seznam = (claniRaw ?? []) as unknown as ClanRow[];
@@ -59,14 +52,20 @@ export default async function ClaniPage() {
         <div className="card p-12 text-center">
           <div className="flex justify-center mb-4"><Users className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
           <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Še ni članov</h2>
-          <p className="text-base text-slate-500 dark:text-slate-400 mb-6">
+          <p className="text-base text-slate-500 dark:text-slate-400 mb-2">
             {lahkoUreja
-              ? `Kliknite "Dodaj člana" in začnite graditi evidenco vašega kluba.`
+              ? "Začnite z ročnim vnosom ali uvozite obstoječi seznam iz Excela."
               : "V vaših selekcijah še ni članov."}
           </p>
           {lahkoUreja && (
-            <div className="flex justify-center">
+            <p className="text-sm text-slate-400 dark:text-slate-500 mb-6">
+              Za uvoz pripravite datoteko .xlsx s stolpci Ime, Priimek, Email, Telefon in Status.
+            </p>
+          )}
+          {lahkoUreja && (
+            <div className="flex flex-wrap justify-center gap-3">
               <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} />
+              <ClaniImportButton />
             </div>
           )}
         </div>

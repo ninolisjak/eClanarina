@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getKlubId } from "@/lib/supabase/queries";
+import { claniTag, placilaTag } from "@/lib/supabase/cache";
 
 export interface ClanImportRow {
   ime: string;
@@ -41,6 +42,7 @@ export async function uvozClane(rows: ClanImportRow[]): Promise<{ uvozenih: numb
   }
 
   revalidatePath("/dashboard/clani");
+  revalidateTag(claniTag(klubId));
   return { uvozenih: payload.length, napake };
 }
 
@@ -63,5 +65,7 @@ export async function odstraniClana(clanId: string): Promise<{ napaka?: string }
   if (error) return { napaka: error.message };
 
   revalidatePath("/dashboard/clani");
+  revalidateTag(claniTag(klubId));
+  revalidateTag(placilaTag(klubId));
   return {};
 }
