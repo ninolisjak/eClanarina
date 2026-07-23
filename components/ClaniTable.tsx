@@ -5,7 +5,7 @@ import StatusBadge from "./StatusBadge";
 import EditClanModal from "./EditClanModal";
 import BulkEditModal from "./BulkEditModal";
 import { formatDate } from "@/lib/mockData";
-import { Pencil, Trash2, Users, Search, ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+import { Pencil, Trash2, Users, Search, ChevronUp, ChevronDown, ChevronsUpDown, Mail, Loader2 } from "lucide-react";
 import PovabicClanaButton from "./PovabičlanaButton";
 import { odstraniClana } from "@/app/actions/clani";
 
@@ -52,8 +52,11 @@ export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true 
   const [bulkOpen, setBulkOpen] = useState(false);
   const [iskanje, setIskanje] = useState("");
   const [filterStatus, setFilterStatus] = useState<string | null>(null);
+  const [filterPortal, setFilterPortal] = useState<"z_portalom" | "brez_portala" | null>(null);
   const [sortKey, setSortKey] = useState<SortKey>("ime");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
+  const [bulkInviting, setBulkInviting] = useState(false);
+  const [bulkInviteResult, setBulkInviteResult] = useState<string | null>(null);
 
   const handleDelete = async () => {
     if (!deleteClan) return;
@@ -68,6 +71,28 @@ export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true 
     }
   };
 
+  const selectedClani = seznam.filter((m) => selected.has(m.id));
+  const selectedBrezPortala = selectedClani.filter((m) => !m.user_id && m.email);
+
+  const handleBulkInvite = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (bulkInviting || selectedBrezPortala.length === 0) return;
+    setBulkInviting(true);
+    setBulkInviteResult(null);
+    let uspesno = 0;
+    for (const m of selectedBrezPortala) {
+      const res = await fetch("/api/portal/povabi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clan_id: m.id }),
+      });
+      if (res.ok) uspesno++;
+    }
+    setBulkInviting(false);
+    setBulkInviteResult(`Poslano ${uspesno} / ${selectedBrezPortala.length} vabil`);
+    setTimeout(() => setBulkInviteResult(null), 4000);
+  };
+
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) {
       setSortDir(d => d === "asc" ? "desc" : "asc");
@@ -80,6 +105,8 @@ export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true 
   const filtriran = seznam
     .filter((m) => {
       if (filterStatus && m.status !== filterStatus) return false;
+      if (filterPortal === "z_portalom" && !m.user_id) return false;
+      if (filterPortal === "brez_portala" && !!m.user_id) return false;
       if (!iskanje) return true;
       const q = iskanje.toLowerCase();
       return (
@@ -136,6 +163,9 @@ export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true 
           <button onClick={() => setFilterStatus("aktiven")} className={`badge ${filterStatus === "aktiven" ? "badge-success" : "badge-muted"}`}>Aktivni ({seznam.filter(m => m.status === "aktiven").length})</button>
           <button onClick={() => setFilterStatus("v_mirovanju")} className={`badge ${filterStatus === "v_mirovanju" ? "badge-warning" : "badge-muted"}`}>V mirovanju ({seznam.filter(m => m.status === "v_mirovanju").length})</button>
           <button onClick={() => setFilterStatus("neaktiven")} className={`badge ${filterStatus === "neaktiven" ? "badge-muted" : "badge-muted"}`}>Neaktivni ({seznam.filter(m => m.status === "neaktiven").length})</button>
+          <span className="w-px h-5 bg-slate-200 dark:bg-dc-500 self-center" />
+          <button onClick={() => setFilterPortal(filterPortal === "z_portalom" ? null : "z_portalom")} className={`badge ${filterPortal === "z_portalom" ? "badge-success" : "badge-muted"}`}>S portalom ({seznam.filter(m => !!m.user_id).length})</button>
+          <button onClick={() => setFilterPortal(filterPortal === "brez_portala" ? null : "brez_portala")} className={`badge ${filterPortal === "brez_portala" ? "badge-info" : "badge-muted"}`}>Brez portala ({seznam.filter(m => !m.user_id).length})</button>
         </div>
       </div>
 
@@ -150,6 +180,27 @@ export default function ClaniTable({ seznam, selekcije, tipi, lahkoUreja = true 
             <Users className="w-4 h-4" />
             Skupinsko urejanje
           </button>
+          {selectedBrezPortala.length > 0 && (
+            <button
+              onClick={handleBulkInvite}
+              disabled={bulkInviting}
+              className="btn-secondary py-1.5 px-4 text-sm flex items-center gap-2"
+            >
+              {bulkInviting
+                ? <Loader2 className="w-4 h-4 animate-spin" />
+                : <Mail className="w-4 h-4" />
+              }
+              {bulkInviting
+                ? "Pošiljam…"
+                : `Pošlji vabila (${selectedBrezPortala.length})`
+              }
+            </button>
+          )}
+          {bulkInviteResult && (
+            <span className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
+              {bulkInviteResult}
+            </span>
+          )}
           <button
             onClick={() => setSelected(new Set())}
             className="btn-secondary py-1.5 px-4 text-sm ml-auto"

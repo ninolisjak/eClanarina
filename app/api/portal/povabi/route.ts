@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       clan_id: clan.id,
       klub_id: profil.klub_id,
     },
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/portal/dobrodosli`,
+    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/portal/aktivacija`,
   });
 
   if (error) {

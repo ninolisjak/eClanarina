@@ -54,7 +54,7 @@ export async function middleware(request: NextRequest) {
   const isAuthPage = path.startsWith("/prijava") || path.startsWith("/registracija");
   const isDashboard = path.startsWith("/dashboard");
   const isOnboarding = path.startsWith("/onboarding");
-  const isPortal = path.startsWith("/portal");
+  const isPortal = path.startsWith("/portal") && !path.startsWith("/portal/aktivacija");
 
   // Not logged in → redirect to login
   if (!user && (isDashboard || isOnboarding || isPortal)) {
