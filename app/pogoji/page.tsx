@@ -3,8 +3,9 @@ import Footer from "@/components/landing/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Pogoji uporabe — klubis.si",
-  description: "Pogoji uporabe storitve klubis.si.",
+  title: "Pogoji uporabe",
+  description: "Pogoji uporabe storitve Klubis — programa za upravljanje športnih klubov in članarin.",
+  alternates: { canonical: "https://klubis.si/pogoji" },
 };
 
 export default function PogojiPage() {

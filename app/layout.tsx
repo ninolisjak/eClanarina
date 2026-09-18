@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, DM_Sans } from "next/font/google";
 import "./globals.css";
+import { KEYWORDS, SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -18,20 +19,21 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://klubis.si"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "klubis.si — Upravljanje športnih klubov",
-    template: "%s | klubis.si",
+    default: SEO_TITLE,
+    template: "%s | Klubis",
   },
-  description:
-    "Vodite evidenco članov, pošiljajte UPN QR položnice in avtomatizirajte opomnik za članarino. Programska oprema za upravljanje športnih klubov v slovenščini. Od 19 €/mesec.",
-  keywords: [
-    "upravljanje kluba", "evidenca članov", "članarine", "UPN QR",
-    "športni klub", "klubis", "klubis.si", "management kluba", "opomnilo za članarino",
-  ],
-  authors: [{ name: "klubis.si", url: "https://klubis.si" }],
-  creator: "klubis.si",
-  publisher: "klubis.si",
+  description: SEO_DESCRIPTION,
+  keywords: KEYWORDS,
+  applicationName: SITE_NAME,
+  category: "business",
+  classification: "Sports club management software",
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  referrer: "origin-when-cross-origin",
+  formatDetection: { telephone: false, email: false, address: false },
   robots: {
     index: true,
     follow: true,
@@ -40,32 +42,43 @@ export const metadata: Metadata = {
       follow: true,
       "max-image-preview": "large",
       "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
   openGraph: {
     type: "website",
     locale: "sl_SI",
-    url: "https://klubis.si",
-    siteName: "klubis.si",
-    title: "klubis.si — Upravljanje športnih klubov",
-    description:
-      "Vodite evidenco članov, pošiljajte UPN QR položnice in avtomatizirajte opomnik za članarino. V slovenščini, od 19 €/mesec.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "klubis.si — Upravljanje športnih klubov" }],
+    alternateLocale: ["en_US", "hr_HR"],
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Klubis — program za upravljanje športnih klubov: evidenca članov, članarine, UPN QR položnice",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "klubis.si — Upravljanje športnih klubov",
-    description:
-      "Vodite evidenco članov, pošiljajte UPN QR položnice in avtomatizirajte opomnik za članarino.",
+    title: SEO_TITLE,
+    description: SEO_DESCRIPTION,
     images: ["/opengraph-image"],
   },
   alternates: {
-    canonical: "https://klubis.si",
-    languages: { "sl-SI": "https://klubis.si" },
+    canonical: SITE_URL,
+    languages: { "sl-SI": SITE_URL, "x-default": SITE_URL },
   },
   icons: {
     icon: [{ url: "/klubis_logo2-removebg-preview.png", sizes: "512x512", type: "image/png" }],
     apple: "/klubis_logo2-removebg-preview.png",
+  },
+  other: {
+    "geo.region": "SI",
+    "geo.placename": "Slovenija",
   },
 };
 

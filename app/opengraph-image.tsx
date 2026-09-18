@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "klubis.si — Upravljanje športnih klubov";
+export const alt = "Klubis — program za upravljanje športnih klubov in članarin";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -51,7 +51,7 @@ export default function Image() {
       >
         <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#16a34a" }} />
         <span style={{ fontSize: 18, fontWeight: 700, color: "#15803d", letterSpacing: "0.08em", textTransform: "uppercase" }}>
-          Središče za športne klube
+          Evidenca članov · Članarine · UPN QR
         </span>
       </div>
 
@@ -62,7 +62,7 @@ export default function Image() {
 
       {/* Subtitle */}
       <div style={{ fontSize: 32, color: "#475569", lineHeight: 1.4, marginBottom: 56, maxWidth: 700 }}>
-        Upravljanje kluba brez tajnice.
+        Program za upravljanje športnih klubov in članarin.
       </div>
 
       {/* Feature pills */}

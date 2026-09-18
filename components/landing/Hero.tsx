@@ -44,7 +44,7 @@ export default function Hero() {
             <div className="mb-8 -mt-4" style={revealUp(vis, 0.02)}>
               <Image
                 src="/klubis_logo_z_napisom.png"
-                alt="klubis.si"
+                alt="Klubis — program za upravljanje športnih klubov in članarin"
                 height={110}
                 width={370}
                 style={{ height: 110, width: "auto" }}

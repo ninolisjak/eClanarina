@@ -8,111 +8,133 @@ import Pricing from "@/components/landing/Pricing";
 import FAQ from "@/components/landing/FAQ";
 import Footer from "@/components/landing/Footer";
 import PilotBanner from "@/components/landing/PilotBanner";
+import ForWhom from "@/components/landing/ForWhom";
+import { faqs } from "@/components/landing/faq-data";
+import { KEYWORDS, KEYWORDS_SL, SEO_DESCRIPTION, SEO_TITLE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://klubis.si/#org",
-      name: "klubis.si",
-      url: "https://klubis.si",
+      "@id": `${SITE_URL}/#org`,
+      name: SITE_NAME,
+      alternateName: ["klubis.si", "Klubis.si", "eClanarina", "e-Članarina"],
+      url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: "https://klubis.si/klubis_logo_z_napisom.png",
+        url: `${SITE_URL}/klubis_logo_z_napisom.png`,
         width: 370,
         height: 110,
       },
-      description: "Programska oprema za upravljanje športnih klubov v slovenščini.",
+      description: SEO_DESCRIPTION,
       foundingDate: "2025",
       areaServed: { "@type": "Country", name: "Slovenia" },
-      inLanguage: "sl-SI",
-      contactPoint: { "@type": "ContactPoint", contactType: "customer support", availableLanguage: "Slovenian" },
+      knowsLanguage: ["sl", "en"],
+      keywords: KEYWORDS_SL.join(", "),
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "info@klubis.si",
+        availableLanguage: ["Slovenian", "English"],
+      },
     },
     {
       "@type": "WebSite",
-      "@id": "https://klubis.si/#website",
-      url: "https://klubis.si",
-      name: "klubis.si",
-      publisher: { "@id": "https://klubis.si/#org" },
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      alternateName: "klubis.si",
+      description: SEO_DESCRIPTION,
+      publisher: { "@id": `${SITE_URL}/#org` },
       inLanguage: "sl-SI",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: { "@type": "EntryPoint", urlTemplate: "https://klubis.si/?q={search_term_string}" },
-        "query-input": "required name=search_term_string",
-      },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/#webpage`,
+      url: SITE_URL,
+      name: SEO_TITLE,
+      description: SEO_DESCRIPTION,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      about: { "@id": `${SITE_URL}/#app` },
+      inLanguage: "sl-SI",
+      keywords: KEYWORDS_SL.slice(0, 40).join(", "),
     },
     {
       "@type": "SoftwareApplication",
-      "@id": "https://klubis.si/#app",
-      name: "klubis.si",
-      url: "https://klubis.si",
+      "@id": `${SITE_URL}/#app`,
+      name: SITE_NAME,
+      alternateName: "klubis.si",
+      url: SITE_URL,
       applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
-      offers: {
-        "@type": "Offer",
-        price: "19",
-        priceCurrency: "EUR",
-        priceValidUntil: "2027-12-31",
-        availability: "https://schema.org/InStock",
-        description: "Mesečna naročnina za upravljanje kluba",
-      },
-      description: "Vodite evidenco članov, pošiljajte UPN QR položnice in avtomatizirajte opomnik za članarino.",
-      featureList: [
-        "Evidenca članov",
-        "UPN QR položnice",
-        "Avtomatski opomniki",
-        "Portal za člane",
-        "Excel izvoz",
-        "GDPR skladnost",
+      applicationSubCategory: "Sports club management software",
+      operatingSystem: "Web, iOS, Android (PWA)",
+      isAccessibleForFree: true,
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Starter",
+          price: "0",
+          priceCurrency: "EUR",
+          availability: "https://schema.org/InStock",
+          description: "Brezplačno za vedno — do 30 članov, evidenca članov, UPN QR kode, Excel izvoz",
+        },
+        {
+          "@type": "Offer",
+          name: "Klub",
+          price: "19",
+          priceCurrency: "EUR",
+          priceValidUntil: "2027-12-31",
+          availability: "https://schema.org/InStock",
+          description: "19 € / mesec — do 50 članov, avtomatski e-opomniki, članski portal, PDF izvoz",
+        },
+        {
+          "@type": "Offer",
+          name: "Klub+",
+          price: "39",
+          priceCurrency: "EUR",
+          priceValidUntil: "2027-12-31",
+          availability: "https://schema.org/InStock",
+          description: "39 € / mesec — do 150 članov, več selekcij, napredna poročila",
+        },
+        {
+          "@type": "Offer",
+          name: "Pro",
+          price: "79",
+          priceCurrency: "EUR",
+          priceValidUntil: "2027-12-31",
+          availability: "https://schema.org/InStock",
+          description: "79 € / mesec — 150+ članov, neomejene selekcije, prednostna podpora",
+        },
       ],
-      publisher: { "@id": "https://klubis.si/#org" },
-      inLanguage: "sl-SI",
+      description: SEO_DESCRIPTION,
+      featureList: [
+        "Evidenca članov in selekcij",
+        "Uvoz članov iz Excela",
+        "Obračun in pobiranje članarin",
+        "UPN QR položnice za vse slovenske banke",
+        "Avtomatski e-poštni opomniki za neplačane članarine",
+        "Portal za člane",
+        "Excel in PDF izvoz",
+        "GDPR skladnost, podatki v EU",
+      ],
+      audience: {
+        "@type": "Audience",
+        audienceType: "Športni klubi in društva (nogometni, košarkarski, rokometni, odbojkarski, plavalni, atletski, teniški klubi, planinska in druga društva)",
+        geographicArea: { "@type": "Country", name: "Slovenia" },
+      },
+      keywords: KEYWORDS.join(", "),
+      publisher: { "@id": `${SITE_URL}/#org` },
+      inLanguage: ["sl-SI", "en"],
     },
     {
       "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "Kaj če nimam tehničnega znanja?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Klubis.si je zasnovan za navadne uporabnike — tajnice, predsednike in zakladnike, ki niso IT strokovnjaki. Postavitev traja 2 minuti, vmesnik je v slovenščini.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Ali deluje z mojo banko?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Da. UPN QR kode podpirajo vse slovenske banke in mobilne bančne aplikacije (NLB, SKB, Sparkasse, Delavska hranilnica itd.).",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Koliko stane klubis.si?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Starter plan je brezplačen za vedno za klube do 30 članov. Pro plan stane 19 €/mesec in vključuje neomejeno število članov, UPN QR položnice in avtomatske opomnnike.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Koliko časa traja nastavitev?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Osnovna nastavitev — registracija kluba, uvoz članov in prva UPN QR koda — traja manj kot 2 minuti.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Kaj se zgodi z mojimi podatki, če preneham?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Vaši podatki so vaši. Ob odpovedi jih lahko kadarkoli izvozite v Excel. Na zahtevo jih popolnoma izbrišemo skladno z GDPR. Podatki so shranjeni v EU.",
-          },
-        },
-      ],
+      "@id": `${SITE_URL}/#faq`,
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
   ],
 };
@@ -130,6 +152,7 @@ export default function LandingPage() {
         <Hero />
         <TrustBar />
         <Features />
+        <ForWhom />
         <SavingsCalculator />
         <HowItWorks />
         <Pricing />

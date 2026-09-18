@@ -3,8 +3,9 @@ import Footer from "@/components/landing/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Pogodba o obdelavi osebnih podatkov (DPA) — klubis.si",
-  description: "Pogoji obdelave osebnih podatkov med klubom (upravljavcem) in klubis.si (obdelovalcem).",
+  title: "Pogodba o obdelavi osebnih podatkov (DPA)",
+  description: "Pogoji obdelave osebnih podatkov med klubom (upravljavcem) in Klubis (obdelovalcem).",
+  alternates: { canonical: "https://klubis.si/dpa" },
 };
 
 export default function DpaPage() {

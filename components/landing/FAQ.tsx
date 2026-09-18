@@ -2,33 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useReveal, revealUp } from "@/hooks/useReveal";
-
-const faqs = [
-  {
-    q: "Kaj če nimam tehničnega znanja?",
-    a: "Klubis.si je zasnovan za navadne uporabnike — tajnice, predsednike in zakladnike, ki niso IT strokovnjaki. Postavitev traja 2 minuti, vmesnik je v slovenščini, za vsak korak obstaja vodič. Ni potrebno nič nameščati.",
-  },
-  {
-    q: "Ali deluje z mojo banko?",
-    a: "Da. UPN QR kode so skladen s slovenskim bančnim standardom in jih podpirajo vse slovenske banke ter mobilne bančne aplikacije (NLB, SKB, Sparkasse, Delavska hranilnica itd.). Vsak član preprosto skenira kodo v svoji bančni aplikaciji.",
-  },
-  {
-    q: "Kaj se zgodi z mojimi podatki, če preneham?",
-    a: "Vaši podatki so vaši. Ob odpovedi naročnine jih lahko kadarkoli izvozite v Excel ali PDF. Na zahtevo jih popolnoma izbrišemo v skladu z GDPR. Podatki so shranjeni v EU (Frankfurt/Dublin).",
-  },
-  {
-    q: "Koliko časa traja nastavitev?",
-    a: "Osnovna nastavitev — registracija kluba, uvoz članov iz Excela in prva UPN QR koda — traja manj kot 2 minuti. Za celotno konfiguracijo z opomniki in portalom za člane potrebujete circa 15 minut.",
-  },
-  {
-    q: "Kaj če imam samo 15 članov?",
-    a: "Starter plan je brezplačen za vedno in podpira do 30 članov. Vključuje evidenco članov, UPN QR kode in Excel izvoz. Idealno za manjše klube ali tiste, ki šele začenjajo.",
-  },
-  {
-    q: "Ali je primerno za otroške selekcije?",
-    a: "Ja. Sistem podpira več selekcij z ločeno evidenco članov za vsako. Trenerji lahko dostopajo samo do svoje selekcije. Podatki o mladoletnih članih so zavarovani skladno z GDPR in varštvenim zakonom.",
-  },
-];
+import { faqs } from "./faq-data";
 
 function FAQItem({ q, a, open, onToggle }: { q: string; a: string; open: boolean; onToggle: () => void }) {
   const bodyRef = useRef<HTMLDivElement>(null);

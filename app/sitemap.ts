@@ -1,42 +1,18 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+
+// Use fixed dates — a `new Date()` lastModified changes on every crawl and
+// teaches search engines to ignore the field.
+const LANDING_UPDATED = new Date("2026-09-18");
+const LEGAL_UPDATED = new Date("2026-07-23");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: "https://klubis.si",
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: "https://klubis.si/registracija",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: "https://klubis.si/prijava",
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
-    {
-      url: "https://klubis.si/pogoji",
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
-    {
-      url: "https://klubis.si/zasebnost",
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
-    {
-      url: "https://klubis.si/dpa",
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.1,
-    },
+    { url: SITE_URL, lastModified: LANDING_UPDATED, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/registracija`, lastModified: LANDING_UPDATED, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/prijava`, lastModified: LANDING_UPDATED, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${SITE_URL}/pogoji`, lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/zasebnost`, lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/dpa`, lastModified: LEGAL_UPDATED, changeFrequency: "yearly", priority: 0.1 },
   ];
 }

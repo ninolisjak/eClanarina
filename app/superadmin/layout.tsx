@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import SuperadminTopnav from "@/components/SuperadminTopnav";
 
-export const metadata = { title: "Superadmin — klubis.si" };
+export const metadata = { title: "Superadmin", robots: { index: false, follow: false } };
 
 export default async function SuperadminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();

@@ -3,8 +3,9 @@ import Footer from "@/components/landing/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Politika zasebnosti — klubis.si",
-  description: "Kako klubis.si zbira, uporablja in varuje osebne podatke.",
+  title: "Politika zasebnosti",
+  description: "Kako Klubis zbira, uporablja in varuje osebne podatke članov športnih klubov in društev. Podatki so shranjeni v EU, skladno z GDPR.",
+  alternates: { canonical: "https://klubis.si/zasebnost" },
 };
 
 export default function ZasebnostPage() {

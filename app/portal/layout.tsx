@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import PortalOdjavaButton from "@/components/PortalOdjavaButton";
 import ClubThemeStyle from "@/components/ClubThemeStyle";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();

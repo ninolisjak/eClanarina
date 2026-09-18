@@ -139,7 +139,7 @@ function DemoDashboard() {
   return (
     <div style={{ padding:"20px 20px 12px" }}>
       <div style={{ marginBottom:20 }}>
-        <h2 style={{ fontSize:20, fontWeight:700, color:DM.text, margin:0 }}>Dober dan, Žan Luka</h2>
+        <p style={{ fontSize:20, fontWeight:700, color:DM.text, margin:0 }}>Dober dan, Žan Luka</p>
         <p style={{ fontSize:12, color:DM.textMuted, margin:"4px 0 0" }}>Tukaj je hiter pregled vašega kluba.</p>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10, marginBottom:18 }}>
@@ -147,7 +147,7 @@ function DemoDashboard() {
         <DStat label="Skupaj prejeto"  value={<AnimatedNum target={4280} suffix=" €" />} hint="iz plačanih članarin"  icon="trending" iconBg={DM.greenBg} iconFg={DM.green}/>
         <DStat label="Dolg članov"     value={<AnimatedNum target={680}  suffix=" €" />}  hint="8 zapadlih plačil"     icon="alert"    iconBg={DM.amberBg} iconFg={DM.amber}/>
       </div>
-      <h3 style={{ fontSize:14, fontWeight:700, color:DM.text, margin:"0 0 10px" }}>Kaj želite narediti?</h3>
+      <p style={{ fontSize:14, fontWeight:700, color:DM.text, margin:"0 0 10px" }}>Kaj želite narediti?</p>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:18 }}>
         {[
           { icon:"userPlus" as IconName, label:"Dodaj člana", bg:"linear-gradient(135deg,#16a34a,#22c55e)", fg:"#fff" },
@@ -230,7 +230,7 @@ function DemoClani() {
     <div style={{ padding:"20px" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
         <div>
-          <h2 style={{ fontSize:20, fontWeight:700, color:DM.text, margin:0 }}>Člani</h2>
+          <p style={{ fontSize:20, fontWeight:700, color:DM.text, margin:0 }}>Člani</p>
           <p style={{ fontSize:12, color:DM.textMuted, margin:"4px 0 0" }}>Vsi člani vašega kluba na enem mestu.</p>
         </div>
         <button style={{ fontSize:12, fontWeight:600, padding:"8px 16px", borderRadius:12, background:DM.green, color:"#fff", border:"none", cursor:"pointer", display:"flex", alignItems:"center", gap:5 }}>
@@ -304,7 +304,7 @@ function DemoPlacila() {
     <div style={{ padding:"20px", position:"relative" }}>
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
         <div>
-          <h2 style={{ fontSize:20, fontWeight:700, color:DM.text, margin:0 }}>Plačila</h2>
+          <p style={{ fontSize:20, fontWeight:700, color:DM.text, margin:0 }}>Plačila</p>
           <p style={{ fontSize:12, color:DM.textMuted, margin:"4px 0 0" }}>Pregled vseh članarin.</p>
         </div>
         <button style={{ fontSize:12, fontWeight:600, padding:"8px 16px", borderRadius:12, background:DM.green, color:"#fff", border:"none", cursor:"pointer" }}>

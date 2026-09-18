@@ -13,13 +13,14 @@ export default function Footer() {
               <span className="font-semibold text-gray-900">klubis.si</span>
             </Link>
             <p className="text-sm text-gray-400 max-w-xs leading-relaxed">
-              Upravljanje članov in članarin za vaš klub.
+              Program za upravljanje športnih klubov in društev: evidenca članov, članarine, UPN QR položnice in opomniki. Za nogometne, košarkarske, rokometne in vse ostale klube v Sloveniji.
             </p>
           </div>
 
           <nav className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
             {[
               { label: "Funkcije", href: "#funkcije" },
+              { label: "Za koga", href: "#za-koga" },
               { label: "Cenik", href: "#cenik" },
               { label: "Prijava", href: "/prijava" },
               { label: "Registracija", href: "/registracija" },

@@ -42,7 +42,7 @@ export default function Navbar() {
         <Link href="/" className="flex items-center" style={{ opacity: scrolled ? 1 : 0, pointerEvents: scrolled ? "auto" : "none", transition: "opacity 0.3s" }}>
           <Image
             src="/klubis_logo_z_napisom.png"
-            alt="klubis.si"
+            alt="Klubis — upravljanje športnih klubov"
             height={64}
             width={215}
             style={{ height: 64, width: "auto" }}
