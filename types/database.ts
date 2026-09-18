@@ -87,9 +87,14 @@ export interface Database {
           datum_placila: string | null;
           datum_zapadlosti: string | null;
           status: "placano" | "neplacano" | "delno" | "zapadlo";
+          /** Zaporedna številka — osnova za samodejni sklic "SI00 <stevilka>". */
+          stevilka: number;
+          /** Kdaj je bil članu nazadnje poslan UPN nalog po e-pošti. */
+          upn_poslan_at: string | null;
           created_at: string;
         };
-        Insert: Omit<Database["public"]["Tables"]["placila"]["Row"], "id" | "created_at">;
+        Insert: Omit<Database["public"]["Tables"]["placila"]["Row"], "id" | "created_at" | "stevilka" | "upn_poslan_at"> &
+          Partial<Pick<Database["public"]["Tables"]["placila"]["Row"], "upn_poslan_at">>;
         Update: Partial<Database["public"]["Tables"]["placila"]["Insert"]>;
       };
     };

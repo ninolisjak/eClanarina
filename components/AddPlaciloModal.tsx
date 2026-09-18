@@ -3,8 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { dodajPlacilo } from "@/app/actions/placila";
+import { preveriSklic } from "@/lib/upn";
 import { Plus, CreditCard, AlertTriangle } from "lucide-react";
 import Modal from "./Modal";
+
+function plusDni(dni: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + dni);
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
 
 interface Clan { id: string; ime: string; priimek: string; tip_clanarine_id: string | null; }
 interface Tip { id: string; ime: string; cena: number; }
@@ -65,6 +74,13 @@ export default function AddPlaciloModal({ klubId, clani, tipi, hasIban = true }:
       setNapaka("Vnesite veljaven znesek.");
       return;
     }
+    if (form.sklic.trim()) {
+      const sklicNapaka = preveriSklic(form.sklic);
+      if (sklicNapaka) {
+        setNapaka(sklicNapaka);
+        return;
+      }
+    }
 
     setLoading(true);
     const { napaka: error } = await dodajPlacilo({
@@ -88,7 +104,11 @@ export default function AddPlaciloModal({ klubId, clani, tipi, hasIban = true }:
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="btn-primary" disabled={clani.length === 0}>
+      <button
+        onClick={() => { setForm({ ...empty, datum_zapadlosti: plusDni(14) }); setOpen(true); }}
+        className="btn-primary"
+        disabled={clani.length === 0}
+      >
         <Plus className="w-5 h-5" />
         Novo plačilo
       </button>
@@ -159,7 +179,11 @@ export default function AddPlaciloModal({ klubId, clani, tipi, hasIban = true }:
               value={form.namen}
               onChange={set("namen")}
               placeholder="npr. Članarina marec 2026"
+              maxLength={42}
             />
+            <div className="text-sm text-navy-500 dark:text-dc-200 mt-1">
+              Prikaže se članu v banki (največ 42 znakov).
+            </div>
           </div>
 
           <div>
@@ -168,8 +192,12 @@ export default function AddPlaciloModal({ klubId, clani, tipi, hasIban = true }:
               className="input font-mono"
               value={form.sklic}
               onChange={set("sklic")}
-              placeholder="npr. SI00 2026-03"
+              placeholder="samodejno (SI00 …)"
             />
+            <div className="text-sm text-navy-500 dark:text-dc-200 mt-1">
+              Pustite prazno — sistem dodeli sklic <span className="font-mono">SI00</span> s številko plačila.
+              Lahko vnesete svojega, npr. <span className="font-mono">SI00 2026-15</span>.
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

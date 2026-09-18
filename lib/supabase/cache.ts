@@ -102,7 +102,7 @@ export function getCachedClaniForPlacila(klubId: string) {
       const supabase = createAdminClient();
       const { data } = await supabase
         .from("clani")
-        .select("id, ime, priimek, tip_clanarine_id")
+        .select("id, ime, priimek, status, tip_clanarine_id")
         .eq("klub_id", klubId)
         .order("priimek");
       return data ?? [];
@@ -119,7 +119,7 @@ export function getCachedPlacila(klubId: string) {
       const { data } = await supabase
         .from("placila")
         .select(
-          "id, znesek, namen, sklic, datum_placila, datum_zapadlosti, status, clani(ime, priimek)",
+          "id, znesek, namen, sklic, datum_placila, datum_zapadlosti, status, upn_poslan_at, clani(ime, priimek, email)",
         )
         .eq("klub_id", klubId)
         .order("datum_zapadlosti", { ascending: false });

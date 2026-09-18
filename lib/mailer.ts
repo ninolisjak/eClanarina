@@ -1,11 +1,19 @@
 import nodemailer from "nodemailer";
 
+export interface MailAttachment {
+  filename: string;
+  content: Buffer;
+  cid?: string;
+}
+
 export interface MailOptions {
   to: string;
   subject: string;
   html: string;
   text?: string;
   replyTo?: string;
+  attachments?: MailAttachment[];
+  fromName?: string;
 }
 
 export interface MailerConfig {
@@ -52,12 +60,13 @@ export async function sendMail(opts: MailOptions): Promise<{ ok: true } | { ok: 
   try {
     const transport = getTransport(cfg);
     await transport.sendMail({
-      from: `"${cfg.fromName}" <${cfg.user}>`,
+      from: `"${opts.fromName ?? cfg.fromName}" <${cfg.user}>`,
       to: opts.to,
       replyTo: opts.replyTo,
       subject: opts.subject,
       html: opts.html,
       text: opts.text,
+      attachments: opts.attachments,
     });
     return { ok: true };
   } catch (err: any) {

@@ -148,11 +148,14 @@ export const monthlyRevenue: { mesec: string; znesek: number }[] = [
   { mesec: "maj", znesek: 2740 },
 ];
 
+// Zneski članarin imajo cente (45,50 €) — zaokroževanje na cela števila je
+// v tabeli plačil in v portalu prikazovalo napačen znesek.
 export const formatEUR = (value: number) =>
   new Intl.NumberFormat("sl-SI", {
     style: "currency",
     currency: "EUR",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(value);
 
 export const formatDate = (iso: string) => {

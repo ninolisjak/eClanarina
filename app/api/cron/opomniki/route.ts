@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
 import { createClient } from "@supabase/supabase-js";
 import { logEvent } from "@/lib/superadmin-log";
+import { sendMail } from "@/lib/mailer";
+import { generirajUpnQrPng } from "@/lib/upn-server";
+import { upnEmailHtml } from "@/lib/emails/upn";
 
 // Vercel Cron calls this with GET. Secured by CRON_SECRET header.
 export async function GET(req: Request) {
@@ -16,23 +18,28 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Supabase env vars missing" }, { status: 500 });
   }
 
-  const resendKey  = process.env.RESEND_API_KEY;
-  const fromEmail  = process.env.RESEND_FROM_EMAIL;
-  if (!resendKey || !fromEmail) {
-    return NextResponse.json({ error: "Resend env vars missing" }, { status: 500 });
-  }
-
   // Use service role to bypass RLS — cron has no user session
   const supabase = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false },
   });
-  const resend = new Resend(resendKey);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const todayStr = today.toISOString().slice(0, 10);
 
-  // Load all active reminder configs
+  // 1. Plačila s pretečenim rokom označimo kot zapadla (neodvisno od nastavitev opomnikov)
+  const { data: zapadlaRaw, error: zapErr } = await supabase
+    .from("placila")
+    .update({ status: "zapadlo" })
+    .eq("status", "neplacano")
+    .lt("datum_zapadlosti", todayStr)
+    .select("id");
+  const zapadlihPosodobljenih = zapErr ? 0 : (zapadlaRaw?.length ?? 0);
+  if (zapErr) {
+    await logEvent("api_error", "/api/cron/opomniki", "Posodabljanje zapadlih plačil ni uspelo", { napaka: zapErr.message });
+  }
+
+  // 2. Load all active reminder configs
   const { data: nastavitve, error: navErr } = await supabase
     .from("opomniki_nastavitve")
     .select("klub_id, dni_pred, poslji_zapadle, predmet, besedilo")
@@ -42,7 +49,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: navErr.message }, { status: 500 });
   }
   if (!nastavitve || nastavitve.length === 0) {
-    return NextResponse.json({ poslano: 0, info: "Ni aktivnih konfiguracij" });
+    return NextResponse.json({ poslano: 0, zapadlihPosodobljenih, info: "Ni aktivnih konfiguracij" });
   }
 
   let skupajPoslano = 0;
@@ -61,7 +68,7 @@ export async function GET(req: Request) {
 
     const { data: placila, error: plErr } = await supabase
       .from("placila")
-      .select("id, znesek, namen, datum_zapadlosti, clani(ime, priimek, email), klubi(ime)")
+      .select("id, znesek, namen, sklic, datum_zapadlosti, clani(ime, priimek, email), klubi(ime, iban, naslov, posta)")
       .eq("klub_id", nav.klub_id)
       .in("status", statusFilter)
       .not("datum_zapadlosti", "is", null)
@@ -95,25 +102,63 @@ export async function GET(req: Request) {
         : "—";
 
       const znesek = Number(p.znesek).toLocaleString("sl-SI", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const namen = p.namen ?? "Članarina";
+      const imeKluba = klub?.ime ?? "Klub";
 
       const besedilo = nav.besedilo
         .replaceAll("{ime}", clan.ime ?? "")
         .replaceAll("{priimek}", clan.priimek ?? "")
         .replaceAll("{znesek}", znesek)
         .replaceAll("{rok}", rok)
-        .replaceAll("{namen}", p.namen ?? "članarina")
-        .replaceAll("{klub}", klub?.ime ?? "Klub");
+        .replaceAll("{namen}", namen)
+        .replaceAll("{klub}", imeKluba);
 
-      const { error: sendErr } = await resend.emails.send({
-        from: `${klub?.ime ?? "Klubis"} <${fromEmail}>`,
+      let html = besedilo.replace(/\n/g, "<br>");
+      const attachments: { filename: string; content: Buffer; cid?: string }[] = [];
+
+      // Če ima klub nastavljen IBAN, priložimo UPN QR kodo in podatke za plačilo
+      if (klub?.iban) {
+        try {
+          const qrPng = await generirajUpnQrPng({
+            imePlacnika: `${clan.ime ?? ""} ${clan.priimek ?? ""}`.trim(),
+            imePrejemnika: imeKluba,
+            ulicaPrejemnika: klub.naslov,
+            krajPrejemnika: klub.posta,
+            iban: klub.iban,
+            znesek: Number(p.znesek),
+            namen,
+            sklic: p.sklic,
+            rokPlacila: p.datum_zapadlosti,
+          });
+          attachments.push({ filename: "upn-qr.png", content: qrPng, cid: "upnqr" });
+          html = upnEmailHtml({
+            imeClana: clan.ime ?? "",
+            imeKluba,
+            iban: klub.iban,
+            sklic: p.sklic,
+            znesek: Number(p.znesek),
+            namen,
+            rok: p.datum_zapadlosti,
+            qrCid: "upnqr",
+            uvod: besedilo,
+          });
+        } catch (err) {
+          // če generiranje QR kode spodleti (npr. neveljaven IBAN), pošljemo opomnik brez nje
+          napake.push(`klub ${nav.klub_id} QR: ${err instanceof Error ? err.message : "napaka"}`);
+        }
+      }
+
+      const rezultat = await sendMail({
         to: email,
         subject: nav.predmet,
         text: besedilo,
-        html: besedilo.replace(/\n/g, "<br>"),
+        html,
+        attachments,
+        fromName: klub?.ime ?? undefined,
       });
 
-      if (sendErr) {
-        napake.push(`${email}: ${sendErr.message}`);
+      if (!rezultat.ok) {
+        napake.push(`${email}: ${rezultat.error}`);
         continue;
       }
 
@@ -132,9 +177,9 @@ export async function GET(req: Request) {
   await logEvent(
     "cron_result",
     "/api/cron/opomniki",
-    `Opomniki: ${skupajPoslano} poslano, ${napake.length} napak`,
-    { skupajPoslano, napake }
+    `Opomniki: ${skupajPoslano} poslano, ${napake.length} napak, ${zapadlihPosodobljenih} označenih kot zapadlo`,
+    { skupajPoslano, napake, zapadlihPosodobljenih }
   );
 
-  return NextResponse.json({ poslano: skupajPoslano, napake });
+  return NextResponse.json({ poslano: skupajPoslano, zapadlihPosodobljenih, napake });
 }

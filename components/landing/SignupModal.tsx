@@ -16,6 +16,7 @@ export default function SignupModal({ open, onClose }: Props) {
     email: "",
     telefon: "",
   });
+  const [soglasje, setSoglasje] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -37,6 +38,7 @@ export default function SignupModal({ open, onClose }: Props) {
     if (!open) {
       const t = setTimeout(() => {
         setForm({ ime: "", priimek: "", imeKluba: "", email: "", telefon: "" });
+        setSoglasje(false);
         setError("");
         setSuccess(false);
         setLoading(false);
@@ -62,13 +64,17 @@ export default function SignupModal({ open, onClose }: Props) {
       setError("Izpolnite vsa obvezna polja.");
       return;
     }
+    if (!soglasje) {
+      setError("Za nadaljevanje se morate strinjati s pogoji uporabe in politiko zasebnosti.");
+      return;
+    }
 
     setLoading(true);
     try {
       const res = await fetch("/api/leads/prijava", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, soglasje }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -230,6 +236,26 @@ export default function SignupModal({ open, onClose }: Props) {
                 </div>
               </div>
 
+              <label className="flex items-start gap-2.5 pt-1">
+                <input
+                  type="checkbox"
+                  checked={soglasje}
+                  onChange={(e) => setSoglasje(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#16a34a] focus:ring-[#16a34a]/30 shrink-0"
+                />
+                <span className="text-[12px] text-[#64748b] leading-[1.6]">
+                  Strinjam se s{" "}
+                  <a href="/pogoji" target="_blank" rel="noopener noreferrer" className="text-[#16a34a] font-semibold hover:underline">
+                    pogoji uporabe
+                  </a>{" "}
+                  in{" "}
+                  <a href="/zasebnost" target="_blank" rel="noopener noreferrer" className="text-[#16a34a] font-semibold hover:underline">
+                    politiko zasebnosti
+                  </a>
+                  , vključno s pogodbo o obdelavi osebnih podatkov. <span className="text-rose-500">*</span>
+                </span>
+              </label>
+
               {error && (
                 <div className="rounded-[10px] bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-[13px] text-rose-700">
                   {error}
@@ -238,7 +264,7 @@ export default function SignupModal({ open, onClose }: Props) {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !soglasje}
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-[12px] text-[14px] font-semibold text-white transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                 style={{
                   background: "#16a34a",

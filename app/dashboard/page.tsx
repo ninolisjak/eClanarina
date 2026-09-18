@@ -108,12 +108,12 @@ export default async function DashboardPage() {
                 {zapadli.length === 1 ? "član še ni plačal" : "članov še ni plačalo"} članarine
               </div>
               <div className="text-base text-slate-700 dark:text-slate-300 mt-1">
-                Skupaj manjka <strong>{formatEUR(dolg)}</strong>. Pošljite jim opomnik z enim klikom.
+                Skupaj manjka <strong>{formatEUR(dolg)}</strong>. Pošljite jim UPN nalog z QR kodo z enim klikom.
               </div>
             </div>
-            <a href="/dashboard/sporocila" className="btn-primary w-full md:w-auto">
+            <a href="/dashboard/placila" className="btn-primary w-full md:w-auto">
               <Send className="w-5 h-5" />
-              Pošlji opomnike
+              Pošlji UPN naloge
             </a>
           </div>
         </div>

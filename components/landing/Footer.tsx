@@ -23,6 +23,8 @@ export default function Footer() {
               { label: "Cenik", href: "#cenik" },
               { label: "Prijava", href: "/prijava" },
               { label: "Registracija", href: "/registracija" },
+              { label: "Pogoji uporabe", href: "/pogoji" },
+              { label: "Zasebnost", href: "/zasebnost" },
             ].map((l) => (
               <Link key={l.label} href={l.href} className="text-gray-400 hover:text-gray-700 transition-colors">
                 {l.label}

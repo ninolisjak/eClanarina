@@ -108,10 +108,12 @@ export default function SporociloForm({ clani, selekcije }: Props) {
         <div className="flex items-start gap-3 rounded-xl p-4 bg-amber-50 border border-amber-200 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-200">
           <Settings className="w-5 h-5 shrink-0 mt-0.5" />
           <div className="text-base">
-            <strong>Email pošiljatelj ni nastavljen.</strong> Za pošiljanje sporočil dodajte spremenljivki{" "}
-            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">RESEND_API_KEY</code>{" "}
+            <strong>Email pošiljatelj ni nastavljen.</strong> Za pošiljanje sporočil dodajte spremenljivke{" "}
+            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">SMTP_HOST</code>,{" "}
+            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">SMTP_PORT</code>,{" "}
+            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">EMAIL_USER</code>{" "}
             in{" "}
-            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">RESEND_FROM_EMAIL</code>{" "}
+            <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">EMAIL_PASS</code>{" "}
             v datoteko <code className="font-mono text-sm px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20">.env.local</code>.
           </div>
         </div>

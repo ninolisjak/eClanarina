@@ -3,10 +3,12 @@ import { zahtevaj } from "@/lib/auth/guard";
 import { getCachedPlacila, getCachedClaniForPlacila, getCachedTipiForPlacila, getCachedKlubInfo } from "@/lib/supabase/cache";
 import PageHeader from "@/components/PageHeader";
 import AddPlaciloModal from "@/components/AddPlaciloModal";
+import BulkPlacilaModal from "@/components/BulkPlacilaModal";
+import PosljiUpnVsemButton from "@/components/PosljiUpnVsemButton";
 import PlacilaExportButton from "@/components/PlacilaExportButton";
 import PlacilaTable from "@/components/PlacilaTable";
 import { formatEUR } from "@/lib/mockData";
-import { QrCode, Send, CheckCircle2, XCircle, Wallet } from "lucide-react";
+import { QrCode, CheckCircle2, XCircle, Wallet, AlertTriangle } from "lucide-react";
 
 export default async function PlacilaPage() {
   await zahtevaj((d) => d.placila);
@@ -15,9 +17,10 @@ export default async function PlacilaPage() {
   type PlaciloRow = {
     id: string; znesek: number; namen: string | null; sklic: string | null;
     datum_placila: string | null; datum_zapadlosti: string | null; status: string;
-    clani: { ime: string; priimek: string } | null;
+    upn_poslan_at: string | null;
+    clani: { ime: string; priimek: string; email: string | null } | null;
   };
-  type ClanRow = { id: string; ime: string; priimek: string; tip_clanarine_id: string | null };
+  type ClanRow = { id: string; ime: string; priimek: string; status: string; tip_clanarine_id: string | null };
   type TipRow  = { id: string; ime: string; cena: number };
   type KlubRow = { ime: string; iban: string | null; naslov: string | null; posta: string | null };
 
@@ -37,21 +40,38 @@ export default async function PlacilaPage() {
   const placana   = seznam.filter(p => p.status === "placano");
   const zapadli   = seznam.filter(p => p.status === "zapadlo");
   const neplacani = seznam.filter(p => p.status === "neplacano");
+  const odprta    = seznam.filter(p => p.status !== "placano");
   const skupajPrejeto = placana.reduce((s, p) => s + Number(p.znesek), 0);
   const skupajDolg    = [...zapadli, ...neplacani].reduce((s, p) => s + Number(p.znesek), 0);
+
+  const odprtaZEmailom  = odprta.filter(p => p.clani?.email && p.clani.email.includes("@"));
+  const odprtaBrezEmaila = odprta.length - odprtaZEmailom.length;
 
   return (
     <div className="max-w-6xl mx-auto">
       <PageHeader
         title="Plačila"
-        description="Pregled vseh članarin – kdo je plačal, kdo še ne in komu poslati opomnik."
+        description="Pregled vseh članarin – kdo je plačal, kdo še ne in komu poslati UPN nalog."
         actions={
           <>
             <PlacilaExportButton seznam={seznam} />
+            <BulkPlacilaModal clani={clani} tipi={tipi} hasIban={hasIban} />
             <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} hasIban={hasIban} />
           </>
         }
       />
+
+      {!hasIban && (
+        <div className="card p-5 mb-8 border-amber-200 bg-amber-50/70 dark:bg-amber-500/10 dark:border-amber-500/30">
+          <div className="flex items-start gap-3 text-amber-800 dark:text-amber-300">
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
+            <div className="text-base">
+              <strong>IBAN kluba ni nastavljen.</strong> Brez njega ni mogoče ustvariti UPN QR kod, ki jih člani skenirajo v mobilni banki.{" "}
+              <a href="/dashboard/nastavitve" className="font-semibold underline hover:no-underline">Dodajte ga v Nastavitvah →</a>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
         <div className="card p-6">
@@ -92,7 +112,7 @@ export default async function PlacilaPage() {
         </div>
       </div>
 
-      {zapadli.length > 0 && (
+      {odprta.length > 0 && hasIban && (
         <div className="card p-6 mb-8 bg-brand-50/60 border-brand-200 dark:bg-brand-500/10 dark:border-brand-500/30">
           <div className="flex flex-col md:flex-row md:items-center gap-5">
             <div className="p-4 rounded-2xl bg-white dark:bg-dc-500 shrink-0">
@@ -100,16 +120,14 @@ export default async function PlacilaPage() {
             </div>
             <div className="flex-1">
               <div className="text-lg font-bold text-navy-900 dark:text-dc-50">
-                UPN QR kode pripravljene za pošiljanje
+                UPN QR kode so pripravljene za pošiljanje
               </div>
               <div className="text-base text-navy-700 dark:text-dc-100 mt-1">
-                Sistem je avtomatsko ustvaril QR kode za vse člane z zapadlimi obveznostmi.
+                {odprta.length} odprtih plačil. Vsak član prejme e-pošto s svojo QR kodo in podatki za plačilo.
+                {odprtaBrezEmaila > 0 && <> {odprtaBrezEmaila} članov nima e-pošte — njim QR kodo prenesite ročno.</>}
               </div>
             </div>
-            <a href="/dashboard/sporocila" className="btn-primary w-full md:w-auto">
-              <Send className="w-5 h-5" />
-              Pošlji vsem ({zapadli.length})
-            </a>
+            <PosljiUpnVsemButton stevilo={odprtaZEmailom.length} brezEmaila={odprtaBrezEmaila} />
           </div>
         </div>
       )}
@@ -122,9 +140,10 @@ export default async function PlacilaPage() {
             Plačila vam omogočajo sledenje članarinam in generiranje UPN QR kod za vsak račun.
           </p>
           <p className="text-sm text-navy-400 dark:text-dc-300 mb-6">
-            Ustvarite prvo plačilo in ga pošljite članu z enim klikom.
+            Ustvarite plačilo za enega člana ali članarine za vse člane naenkrat, nato jih pošljite po e-pošti z enim klikom.
           </p>
-          <div className="flex justify-center">
+          <div className="flex flex-col sm:flex-row justify-center gap-3">
+            <BulkPlacilaModal clani={clani} tipi={tipi} hasIban={hasIban} />
             <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} hasIban={hasIban} />
           </div>
         </div>

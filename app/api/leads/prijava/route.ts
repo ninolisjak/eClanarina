@@ -9,6 +9,7 @@ interface Body {
   priimek?: string;
   imeKluba?: string;
   telefon?: string;
+  soglasje?: boolean;
 }
 
 function esc(s: string): string {
@@ -20,13 +21,19 @@ function esc(s: string): string {
 }
 
 export async function POST(req: Request) {
-  const { email, ime, priimek, imeKluba, telefon } = (await req.json()) as Body;
+  const { email, ime, priimek, imeKluba, telefon, soglasje } = (await req.json()) as Body;
 
   if (!email || !email.includes("@")) {
     return NextResponse.json({ error: "Neveljaven email." }, { status: 400 });
   }
   if (!ime?.trim() || !priimek?.trim() || !imeKluba?.trim()) {
     return NextResponse.json({ error: "Manjkajo obvezna polja." }, { status: 400 });
+  }
+  if (!soglasje) {
+    return NextResponse.json(
+      { error: "Za prijavo se morate strinjati s pogoji uporabe in politiko zasebnosti." },
+      { status: 400 }
+    );
   }
 
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -71,6 +78,7 @@ export async function POST(req: Request) {
       priimek: priimek.trim(),
       ime_kluba: imeKluba.trim(),
       telefon: telefon?.trim() || null,
+      soglasje_sprejeto_at: new Date().toISOString(),
     })
     .select("id, approval_token")
     .single();

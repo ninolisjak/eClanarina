@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { posodobiKlub } from "@/app/actions/nastavitve";
-import { Building2, Wallet, Palette, Save, CheckCircle2, RotateCcw } from "lucide-react";
+import { preveriIban, normalizirajIban, formatirajIban } from "@/lib/iban";
+import { Building2, Wallet, Palette, Save, CheckCircle2, RotateCcw, AlertTriangle } from "lucide-react";
 
 interface Klub {
   id: string;
@@ -47,6 +48,9 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
   const set = (k: keyof Klub) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const ibanVnesen = !!form.iban && form.iban.trim() !== "";
+  const ibanNapaka = ibanVnesen ? preveriIban(form.iban) : null;
+
   const setBarva = (k: "barva_primary" | "barva_secondary", v: string | null) =>
     setForm((f) => ({ ...f, [k]: v }));
 
@@ -69,6 +73,11 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
     const cleanPrimary   = form.barva_primary   && isHex(form.barva_primary)   ? form.barva_primary   : null;
     const cleanSecondary = form.barva_secondary && isHex(form.barva_secondary) ? form.barva_secondary : null;
 
+    if (ibanVnesen && ibanNapaka) {
+      setNapaka("IBAN ni veljaven: " + ibanNapaka);
+      return;
+    }
+
     setLoading(true);
     const { napaka: error } = await posodobiKlub({
       ime: form.ime,
@@ -77,9 +86,9 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
       naslov: form.naslov || null,
       posta: form.posta || null,
       davcna_stevilka: form.davcna_stevilka || null,
-      iban: form.iban || null,
+      iban: ibanVnesen ? normalizirajIban(form.iban) : null,
       banka: form.banka || null,
-      bic: form.bic || null,
+      bic: form.bic ? form.bic.toUpperCase().replace(/\s+/g, "") : null,
       barva_primary:   cleanPrimary,
       barva_secondary: cleanSecondary,
     });
@@ -147,10 +156,31 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="md:col-span-2">
             <label className="block text-base font-semibold mb-2">TRR (IBAN)</label>
-            <input className="input font-mono" value={form.iban ?? ""} onChange={set("iban")} placeholder="SI56 0201 0001 2345 678" />
-            <div className="text-sm text-slate-500 dark:text-slate-400 mt-2">
-              Ta TRR bo uporabljen za generiranje UPN QR kod.
-            </div>
+            <input
+              className={`input font-mono ${ibanVnesen && ibanNapaka ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20" : ""}`}
+              value={form.iban ?? ""}
+              onChange={set("iban")}
+              onBlur={() => setForm((f) => ({ ...f, iban: f.iban && f.iban.trim() ? formatirajIban(f.iban) : f.iban }))}
+              placeholder="SI56 0201 0001 2345 678"
+              inputMode="text"
+              autoCapitalize="characters"
+              spellCheck={false}
+            />
+            {ibanVnesen && ibanNapaka ? (
+              <div className="flex items-start gap-2 text-sm text-rose-600 dark:text-rose-400 mt-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{ibanNapaka}</span>
+              </div>
+            ) : ibanVnesen ? (
+              <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 mt-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>IBAN je veljaven — UPN QR kode bodo delovale.</span>
+              </div>
+            ) : (
+              <div className="text-sm text-slate-500 dark:text-slate-400 mt-2">
+                Ta TRR bo uporabljen za generiranje UPN QR kod. Prepišite ga s pogodbe o računu ali iz spletne banke.
+              </div>
+            )}
           </div>
           <div>
             <label className="block text-base font-semibold mb-2">Banka</label>
@@ -302,19 +332,19 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
         </div>
       )}
 
-      {uspeh && (
-        <div className="card p-4 mb-6 border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300 flex items-center gap-3">
-          <CheckCircle2 className="w-5 h-5" />
-          Spremembe so shranjene.
-        </div>
-      )}
-
       <div className="flex justify-end gap-3 sticky bottom-4">
         <button type="submit" disabled={loading} className="btn-primary shadow-lg">
           <Save className="w-5 h-5" />
           {loading ? "Shranjujem…" : "Shrani spremembe"}
         </button>
       </div>
+
+      {uspeh && (
+        <div className="fixed bottom-6 right-6 z-50 card p-4 border-emerald-200 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300 flex items-center gap-3 shadow-lg">
+          <CheckCircle2 className="w-5 h-5" />
+          Spremembe so shranjene.
+        </div>
+      )}
     </form>
   );
 }

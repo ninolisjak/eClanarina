@@ -17,6 +17,7 @@ export default function RegistracijaPage() {
     geslo2: "",
   });
   const [prikaziGeslo, setPrikaziGeslo] = useState(false);
+  const [soglasje, setSoglasje] = useState(false);
   const [napaka, setNapaka] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -35,6 +36,10 @@ export default function RegistracijaPage() {
       setNapaka("Geslo mora imeti vsaj 8 znakov.");
       return;
     }
+    if (!soglasje) {
+      setNapaka("Za nadaljevanje se morate strinjati s pogoji uporabe in politiko zasebnosti.");
+      return;
+    }
 
     setLoading(true);
     const supabase = createClient();
@@ -43,7 +48,11 @@ export default function RegistracijaPage() {
       email: form.email,
       password: form.geslo,
       options: {
-        data: { ime: form.ime, priimek: form.priimek },
+        data: {
+          ime: form.ime,
+          priimek: form.priimek,
+          soglasje_sprejeto_at: new Date().toISOString(),
+        },
       },
     });
 
@@ -124,13 +133,33 @@ export default function RegistracijaPage() {
           </div>
         </div>
 
+        <label className="flex items-start gap-2.5">
+          <input
+            type="checkbox"
+            checked={soglasje}
+            onChange={(e) => setSoglasje(e.target.checked)}
+            className="mt-1 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500/30 shrink-0"
+          />
+          <span className="text-base text-slate-600 dark:text-slate-400 leading-snug">
+            Strinjam se s{" "}
+            <Link href="/pogoji" target="_blank" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+              pogoji uporabe
+            </Link>{" "}
+            in{" "}
+            <Link href="/zasebnost" target="_blank" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+              politiko zasebnosti
+            </Link>
+            , vključno s pogodbo o obdelavi osebnih podatkov.
+          </span>
+        </label>
+
         {napaka && (
           <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl p-4 text-base text-rose-700 dark:text-rose-300">
             {napaka}
           </div>
         )}
 
-        <button type="submit" disabled={loading} className="btn-primary w-full">
+        <button type="submit" disabled={loading || !soglasje} className="btn-primary w-full">
           {loading ? (
             <span className="inline-flex items-center gap-2">
               <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">

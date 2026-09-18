@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Image from "next/image";
+import { preveriIban, normalizirajIban, formatirajIban } from "@/lib/iban";
 import { User, Building2, Wallet, CheckCircle2, ArrowRight, ArrowLeft, Info } from "lucide-react";
 
 interface Props {
@@ -75,6 +76,24 @@ export default function OnboardingWizard({ klubId, imeKluba, userId, imeUporabni
   };
 
   const skipTo = (nextStep: 2 | 3 | 4) => { setNapaka(""); setStep(nextStep); };
+
+  const ibanVnesen = placilo.iban.trim() !== "";
+  const ibanNapaka = ibanVnesen ? preveriIban(placilo.iban) : null;
+
+  const savePlaciloAndAdvance = () => {
+    if (ibanVnesen && ibanNapaka) {
+      setNapaka("IBAN ni veljaven: " + ibanNapaka);
+      return;
+    }
+    saveKlubAndAdvance<PlaciloForm>(
+      {
+        iban: ibanVnesen ? normalizirajIban(placilo.iban) : "",
+        banka: placilo.banka,
+        bic: placilo.bic.toUpperCase().replace(/\s+/g, ""),
+      },
+      4
+    );
+  };
 
   const setPr = (k: keyof ProfilForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setProfil((f) => ({ ...f, [k]: e.target.value }));
@@ -217,11 +236,24 @@ export default function OnboardingWizard({ klubId, imeKluba, userId, imeUporabni
                 <Info className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>IBAN je potreben za generiranje UPN QR kod za vaše člane.</span>
               </div>
-              <form onSubmit={(e) => { e.preventDefault(); saveKlubAndAdvance(placilo, 4); }} className="space-y-5">
+              <form onSubmit={(e) => { e.preventDefault(); savePlaciloAndAdvance(); }} className="space-y-5">
                 <div className="space-y-4">
                   <div>
                     <label className="block text-base font-semibold mb-2">TRR (IBAN)</label>
-                    <input className="input font-mono" value={placilo.iban} onChange={setP("iban")} placeholder="SI56 0201 0001 2345 678" />
+                    <input
+                      className={`input font-mono ${ibanVnesen && ibanNapaka ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20" : ""}`}
+                      value={placilo.iban}
+                      onChange={setP("iban")}
+                      onBlur={() => setPlacilo((f) => ({ ...f, iban: f.iban.trim() ? formatirajIban(f.iban) : f.iban }))}
+                      placeholder="SI56 0201 0001 2345 678"
+                      autoCapitalize="characters"
+                      spellCheck={false}
+                    />
+                    {ibanVnesen && ibanNapaka ? (
+                      <div className="text-sm text-rose-600 dark:text-rose-400 mt-2">{ibanNapaka}</div>
+                    ) : ibanVnesen ? (
+                      <div className="text-sm text-emerald-600 dark:text-emerald-400 mt-2">IBAN je veljaven.</div>
+                    ) : null}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
