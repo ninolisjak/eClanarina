@@ -51,6 +51,7 @@ alter table banka_transakcije enable row level security;
 
 -- Dostop imata predsednik/tajnik in blagajnik — isto kot pri plačilih.
 drop policy if exists "banka_transakcije_uredi" on banka_transakcije;
+drop policy if exists "banka_transakcije_uredi" on banka_transakcije;
 create policy "banka_transakcije_uredi" on banka_transakcije for all
   using (klub_id = moj_klub_id() and lahko_ureja_clane())
   with check (klub_id = moj_klub_id() and lahko_ureja_clane());

@@ -30,9 +30,11 @@ $$;
 drop policy if exists "profili_admin_select" on profili;
 drop policy if exists "profili_admin_update" on profili;
 
+drop policy if exists "profili_admin_select" on profili;
 create policy "profili_admin_select" on profili for select
   using (klub_id = moj_klub_id() and je_admin());
 
+drop policy if exists "profili_admin_update" on profili;
 create policy "profili_admin_update" on profili for update
   using (klub_id = moj_klub_id() and je_admin());
 

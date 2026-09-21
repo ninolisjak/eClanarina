@@ -37,15 +37,18 @@ alter table opomniki_nastavitve enable row level security;
 alter table opomniki_log        enable row level security;
 
 drop policy if exists "opomniki_nastavitve_all" on opomniki_nastavitve;
+drop policy if exists "opomniki_nastavitve_all" on opomniki_nastavitve;
 create policy "opomniki_nastavitve_all" on opomniki_nastavitve
   for all using (klub_id = moj_klub_id());
 
+drop policy if exists "opomniki_log_select" on opomniki_log;
 drop policy if exists "opomniki_log_select" on opomniki_log;
 create policy "opomniki_log_select" on opomniki_log
   for select using (klub_id = moj_klub_id());
 
 -- Cron route potrebuje service_role, zato log insert ni vezan na RLS
 -- (cron kliče z CRON_SECRET, ne z uporabniškim JWT)
+drop policy if exists "opomniki_log_insert_service" on opomniki_log;
 drop policy if exists "opomniki_log_insert_service" on opomniki_log;
 create policy "opomniki_log_insert_service" on opomniki_log
   for insert with check (true);

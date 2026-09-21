@@ -102,31 +102,41 @@ $$;
 drop policy if exists "profil_select" on profili;
 drop policy if exists "profil_insert" on profili;
 drop policy if exists "profil_update" on profili;
+drop policy if exists "profil_select" on profili;
 create policy "profil_select" on profili for select using (id = auth.uid());
+drop policy if exists "profil_insert" on profili;
 create policy "profil_insert" on profili for insert with check (id = auth.uid());
+drop policy if exists "profil_update" on profili;
 create policy "profil_update" on profili for update using (id = auth.uid());
 
 -- klubi: samo član kluba
 drop policy if exists "klub_select" on klubi;
 drop policy if exists "klub_insert" on klubi;
 drop policy if exists "klub_update" on klubi;
+drop policy if exists "klub_select" on klubi;
 create policy "klub_select" on klubi for select using (id = moj_klub_id());
+drop policy if exists "klub_insert" on klubi;
 create policy "klub_insert" on klubi for insert with check (true); -- ob registraciji (še ni profila)
+drop policy if exists "klub_update" on klubi;
 create policy "klub_update" on klubi for update using (id = moj_klub_id());
 
 -- selekcije
+drop policy if exists "selekcije_all" on selekcije;
 drop policy if exists "selekcije_all" on selekcije;
 create policy "selekcije_all" on selekcije for all using (klub_id = moj_klub_id());
 
 -- tipi_clanarin
 drop policy if exists "tipi_all" on tipi_clanarin;
+drop policy if exists "tipi_all" on tipi_clanarin;
 create policy "tipi_all" on tipi_clanarin for all using (klub_id = moj_klub_id());
 
 -- clani
 drop policy if exists "clani_all" on clani;
+drop policy if exists "clani_all" on clani;
 create policy "clani_all" on clani for all using (klub_id = moj_klub_id());
 
 -- placila
+drop policy if exists "placila_all" on placila;
 drop policy if exists "placila_all" on placila;
 create policy "placila_all" on placila for all using (klub_id = moj_klub_id());
 
@@ -150,6 +160,7 @@ begin
 end;
 $$;
 
+drop trigger if exists on_auth_user_created on auth.users;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users

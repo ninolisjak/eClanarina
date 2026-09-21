@@ -26,6 +26,7 @@ end;
 $$;
 
 drop trigger if exists placila_privzeti_sklic on placila;
+drop trigger if exists placila_privzeti_sklic on placila;
 create trigger placila_privzeti_sklic
   before insert on placila
   for each row execute procedure placila_privzeti_sklic();

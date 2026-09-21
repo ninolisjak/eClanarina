@@ -29,15 +29,18 @@ $$;
 -- 4. Update clani RLS: admins see all club members, members see only themselves
 drop policy if exists "clani_all" on clani;
 
+drop policy if exists "clani_admin" on clani;
 create policy "clani_admin" on clani
   for all
   using (klub_id = moj_klub_id() and je_admin());
 
+drop policy if exists "clani_member_select" on clani;
 create policy "clani_member_select" on clani
   for select
   using (user_id = auth.uid());
 
 -- Members can update only their own telefon and email
+drop policy if exists "clani_member_update" on clani;
 create policy "clani_member_update" on clani
   for update
   using (user_id = auth.uid())
@@ -46,10 +49,12 @@ create policy "clani_member_update" on clani
 -- 5. Update placila RLS: admins see all, members see own payments
 drop policy if exists "placila_all" on placila;
 
+drop policy if exists "placila_admin" on placila;
 create policy "placila_admin" on placila
   for all
   using (klub_id = moj_klub_id() and je_admin());
 
+drop policy if exists "placila_member_select" on placila;
 create policy "placila_member_select" on placila
   for select
   using (

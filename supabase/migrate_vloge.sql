@@ -38,11 +38,13 @@ drop policy if exists "clani_uredi" on clani;
 drop policy if exists "clani_trener_select" on clani;
 
 -- predsednik + blagajnik: poln dostop do članov kluba
+drop policy if exists "clani_uredi" on clani;
 create policy "clani_uredi" on clani for all
   using (klub_id = moj_klub_id() and lahko_ureja_clane())
   with check (klub_id = moj_klub_id() and lahko_ureja_clane());
 
 -- trener: samo branje članov v svojih selekcijah
+drop policy if exists "clani_trener_select" on clani;
 create policy "clani_trener_select" on clani for select
   using (
     klub_id = moj_klub_id()
@@ -51,8 +53,10 @@ create policy "clani_trener_select" on clani for select
   );
 
 -- član: samo svoj zapis
+drop policy if exists "clani_member_select" on clani;
 create policy "clani_member_select" on clani for select
   using (user_id = auth.uid());
+drop policy if exists "clani_member_update" on clani;
 create policy "clani_member_update" on clani for update
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
@@ -62,10 +66,12 @@ drop policy if exists "placila_admin" on placila;
 drop policy if exists "placila_member_select" on placila;
 drop policy if exists "placila_uredi" on placila;
 
+drop policy if exists "placila_uredi" on placila;
 create policy "placila_uredi" on placila for all
   using (klub_id = moj_klub_id() and lahko_ureja_clane())
   with check (klub_id = moj_klub_id() and lahko_ureja_clane());
 
+drop policy if exists "placila_member_select" on placila;
 create policy "placila_member_select" on placila for select
   using (clan_id = moj_clan_id() and moj_clan_id() is not null);
 
@@ -74,10 +80,12 @@ drop policy if exists "selekcije_all" on selekcije;
 drop policy if exists "selekcije_admin" on selekcije;
 drop policy if exists "selekcije_staff_select" on selekcije;
 
+drop policy if exists "selekcije_admin" on selekcije;
 create policy "selekcije_admin" on selekcije for all
   using (klub_id = moj_klub_id() and je_admin())
   with check (klub_id = moj_klub_id() and je_admin());
 
+drop policy if exists "selekcije_staff_select" on selekcije;
 create policy "selekcije_staff_select" on selekcije for select
   using (klub_id = moj_klub_id() and (lahko_ureja_clane() or trener_id = auth.uid()));
 
@@ -86,13 +94,16 @@ drop policy if exists "tipi_all" on tipi_clanarin;
 drop policy if exists "tipi_admin" on tipi_clanarin;
 drop policy if exists "tipi_staff_select" on tipi_clanarin;
 
+drop policy if exists "tipi_admin" on tipi_clanarin;
 create policy "tipi_admin" on tipi_clanarin for all
   using (klub_id = moj_klub_id() and je_admin())
   with check (klub_id = moj_klub_id() and je_admin());
 
+drop policy if exists "tipi_staff_select" on tipi_clanarin;
 create policy "tipi_staff_select" on tipi_clanarin for select
   using (klub_id = moj_klub_id() and (lahko_ureja_clane() or moja_vloga() = 'trener'));
 
 -- 7. RLS: klubi — urejanje samo predsednik
+drop policy if exists "klub_update" on klubi;
 drop policy if exists "klub_update" on klubi;
 create policy "klub_update" on klubi for update using (id = moj_klub_id() and je_admin());
