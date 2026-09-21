@@ -6,9 +6,8 @@ import { getKlubId } from "@/lib/supabase/queries";
 import { placilaTag } from "@/lib/supabase/cache";
 import { preveriSklic } from "@/lib/upn";
 import { preveriIban } from "@/lib/iban";
-import { generirajUpnQrPng } from "@/lib/upn-server";
-import { sendMail, isMailerConfigured } from "@/lib/mailer";
-import { upnEmailHtml, upnEmailText, upnEmailSubject } from "@/lib/emails/upn";
+import { isMailerConfigured } from "@/lib/mailer";
+import { posljiUpnNalog, UPN_PLACILO_SELECT } from "@/lib/upn-posiljanje";
 
 export interface PlaciloPayload {
   clan_id: string;
@@ -234,57 +233,7 @@ type PlaciloZaEmail = {
 
 type KlubZaEmail = { ime: string; iban: string | null; naslov: string | null; posta: string | null };
 
-const SELECT_ZA_EMAIL =
-  "id, znesek, namen, sklic, datum_zapadlosti, status, upn_poslan_at, clani(ime, priimek, email)";
-
-async function posljiEnUpn(p: PlaciloZaEmail, klub: KlubZaEmail): Promise<{ ok: true; email: string } | { ok: false; napaka: string }> {
-  const email = p.clani?.email?.trim();
-  if (!email || !email.includes("@")) return { ok: false, napaka: "Član nima veljavnega e-poštnega naslova." };
-  if (!klub.iban) return { ok: false, napaka: "IBAN kluba ni nastavljen." };
-
-  const imeClana = `${p.clani?.ime ?? ""} ${p.clani?.priimek ?? ""}`.trim();
-  const namen = p.namen?.trim() || "Članarina";
-
-  let qrPng: Buffer;
-  try {
-    qrPng = await generirajUpnQrPng({
-      imePlacnika: imeClana,
-      imePrejemnika: klub.ime,
-      ulicaPrejemnika: klub.naslov,
-      krajPrejemnika: klub.posta,
-      iban: klub.iban,
-      znesek: Number(p.znesek),
-      namen,
-      sklic: p.sklic,
-      rokPlacila: p.datum_zapadlosti,
-    });
-  } catch (err) {
-    return { ok: false, napaka: err instanceof Error ? err.message : "Napaka pri generiranju QR kode." };
-  }
-
-  const podatki = {
-    imeClana: p.clani?.ime ?? imeClana,
-    imeKluba: klub.ime,
-    iban: klub.iban,
-    sklic: p.sklic,
-    znesek: Number(p.znesek),
-    namen,
-    rok: p.datum_zapadlosti,
-    qrCid: "upnqr",
-  };
-
-  const rezultat = await sendMail({
-    to: email,
-    subject: upnEmailSubject(podatki),
-    text: upnEmailText(podatki),
-    html: upnEmailHtml(podatki),
-    attachments: [{ filename: "upn-qr.png", content: qrPng, cid: "upnqr" }],
-    fromName: klub.ime || undefined,
-  });
-
-  if (!rezultat.ok) return { ok: false, napaka: rezultat.error };
-  return { ok: true, email };
-}
+const SELECT_ZA_EMAIL = `${UPN_PLACILO_SELECT}, status, upn_poslan_at`;
 
 async function naloziKlub(supabase: Awaited<ReturnType<typeof createClient>>, klubId: string) {
   const { data } = await supabase
@@ -320,7 +269,7 @@ export async function posljiUpnEmail(placiloId: string): Promise<{ napaka?: stri
   const placilo = placiloRaw as unknown as PlaciloZaEmail | null;
   if (!placilo) return { napaka: "Plačilo ni najdeno." };
 
-  const r = await posljiEnUpn(placilo, klub!);
+  const r = await posljiUpnNalog(placilo, klub!);
   if (!r.ok) return { napaka: r.napaka };
 
   await supabase.from("placila").update({ upn_poslan_at: new Date().toISOString() }).eq("id", placiloId).eq("klub_id", klubId);
@@ -373,7 +322,7 @@ export async function posljiUpnVsem(): Promise<PosljiVsemRezultat> {
   const delavec = async () => {
     while (naslednji < zaPoslati.length) {
       const p = zaPoslati[naslednji++];
-      const r = await posljiEnUpn(p, klub!);
+      const r = await posljiUpnNalog(p, klub!);
       if (r.ok) {
         rezultat.poslano++;
         await supabase.from("placila").update({ upn_poslan_at: new Date().toISOString() }).eq("id", p.id).eq("klub_id", klubId);
