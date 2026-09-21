@@ -38,7 +38,7 @@ export async function posljiUpnNalog(
   p: UpnPlaciloZaPosiljanje,
   klub: UpnKlubZaPosiljanje,
   uvod?: string | null,
-  moznosti?: { priloziPdf?: boolean },
+  moznosti?: { priloziPdf?: boolean; zadeva?: string },
 ): Promise<UpnPosiljkaRezultat> {
   const email = p.clani?.email?.trim();
   if (!email || !email.includes("@")) {
@@ -110,7 +110,7 @@ export async function posljiUpnNalog(
 
   const rezultat = await sendMail({
     to: email,
-    subject: upnEmailSubject(podatki),
+    subject: moznosti?.zadeva?.trim() || upnEmailSubject(podatki),
     text: upnEmailText(podatki),
     html: upnEmailHtml(podatki),
     attachments: priponke,

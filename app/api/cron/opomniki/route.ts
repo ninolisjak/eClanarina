@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { logEvent } from "@/lib/superadmin-log";
 import { sendMail } from "@/lib/mailer";
-import { generirajUpnQrPng } from "@/lib/upn-server";
-import { upnEmailHtml } from "@/lib/emails/upn";
+import { posljiUpnNalog } from "@/lib/upn-posiljanje";
 import { obracunajPonavljajoca } from "@/lib/ponavljajoca";
 
 // Vercel Cron calls this with GET. Secured by CRON_SECRET header.
@@ -126,53 +125,28 @@ export async function GET(req: Request) {
         .replaceAll("{namen}", namen)
         .replaceAll("{klub}", imeKluba);
 
-      let html = besedilo.replace(/\n/g, "<br>");
-      const attachments: { filename: string; content: Buffer; cid?: string }[] = [];
-
-      // Če ima klub nastavljen IBAN, priložimo UPN QR kodo in podatke za plačilo
+      // Če ima klub nastavljen IBAN, pošljemo cel UPN nalog: QR koda, podatki za
+      // ročni vnos v spletno banko in položnica v PDF-ju. Uporabimo skupnega
+      // pošiljatelja, da je vsebina enaka kot pri pošiljanju iz nadzorne plošče.
       if (klub?.iban) {
-        try {
-          const qrPng = await generirajUpnQrPng({
-            imePlacnika: `${clan.ime ?? ""} ${clan.priimek ?? ""}`.trim(),
-            imePrejemnika: imeKluba,
-            ulicaPrejemnika: klub.naslov,
-            krajPrejemnika: klub.posta,
-            iban: klub.iban,
-            znesek: Number(p.znesek),
-            namen,
-            sklic: p.sklic,
-            rokPlacila: p.datum_zapadlosti,
-          });
-          attachments.push({ filename: "upn-qr.png", content: qrPng, cid: "upnqr" });
-          html = upnEmailHtml({
-            imeClana: clan.ime ?? "",
-            imeKluba,
-            iban: klub.iban,
-            sklic: p.sklic,
-            znesek: Number(p.znesek),
-            namen,
-            rok: p.datum_zapadlosti,
-            qrCid: "upnqr",
-            uvod: besedilo,
-          });
-        } catch (err) {
-          // če generiranje QR kode spodleti (npr. neveljaven IBAN), pošljemo opomnik brez nje
-          napake.push(`klub ${nav.klub_id} QR: ${err instanceof Error ? err.message : "napaka"}`);
+        const r = await posljiUpnNalog(p, klub, besedilo, { zadeva: nav.predmet });
+        if (!r.ok) {
+          napake.push(`${email}: ${r.napaka}`);
+          continue;
         }
-      }
-
-      const rezultat = await sendMail({
-        to: email,
-        subject: nav.predmet,
-        text: besedilo,
-        html,
-        attachments,
-        fromName: klub?.ime ?? undefined,
-      });
-
-      if (!rezultat.ok) {
-        napake.push(`${email}: ${rezultat.error}`);
-        continue;
+      } else {
+        // Brez IBAN-a ne moremo sestaviti naloga - pošljemo samo besedilo opomnika.
+        const rezultat = await sendMail({
+          to: email,
+          subject: nav.predmet,
+          text: besedilo,
+          html: besedilo.replace(/\n/g, "<br>"),
+          fromName: klub?.ime ?? undefined,
+        });
+        if (!rezultat.ok) {
+          napake.push(`${email}: ${rezultat.error}`);
+          continue;
+        }
       }
 
       // Record in log
