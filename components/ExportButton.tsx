@@ -66,13 +66,27 @@ export default function ExportButton<T extends Record<string, any>>({
     XLSX.writeFile(wb, `${filename}-${date}.xlsx`);
   };
 
-  const exportPdf = () => {
+  const exportPdf = async () => {
     setOpen(false);
     if (data.length === 0) {
       alert("Ni podatkov za izvoz.");
       return;
     }
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+    // Privzete pisave v jsPDF nimajo znakov Č in č — brez tega bi se v izvozu
+    // izgubila ("Članarina" → "lanarina"). Pisavo naložimo šele ob izvozu,
+    // da ne obremenjuje začetnega nalaganja strani.
+    let pisava = "helvetica";
+    try {
+      const { ROBOTO_REGULAR_BASE64 } = await import("@/lib/fonts/roboto");
+      doc.addFileToVFS("Roboto-Regular.ttf", ROBOTO_REGULAR_BASE64);
+      doc.addFont("Roboto-Regular.ttf", "Roboto", "normal");
+      doc.setFont("Roboto", "normal");
+      pisava = "Roboto";
+    } catch {
+      /* če pisave ni mogoče naložiti, izvozimo s privzeto */
+    }
 
     const docTitle = title ?? sheetName;
     const today = new Date().toLocaleDateString("sl-SI", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -88,8 +102,8 @@ export default function ExportButton<T extends Record<string, any>>({
       startY: 28,
       head: [columns.map((c) => c.header)],
       body: data.map((row) => columns.map((c) => String(cellValue(row, c)))),
-      styles: { fontSize: 9, cellPadding: 2 },
-      headStyles: { fillColor: [37, 99, 235], textColor: 255 },
+      styles: { fontSize: 9, cellPadding: 2, font: pisava },
+      headStyles: { fillColor: [37, 99, 235], textColor: 255, font: pisava },
       alternateRowStyles: { fillColor: [248, 250, 252] },
       didDrawPage: (d) => {
         const pageCount = doc.getNumberOfPages();
