@@ -70,7 +70,7 @@ export function getCachedClani(klubId: string) {
       const { data } = await supabase
         .from("clani")
         .select(
-          "id, ime, priimek, email, telefon, datum_rojstva, status, datum_vpisa, selekcija_id, tip_clanarine_id, user_id, selekcije(ime), tipi_clanarin(ime, cena)",
+          "id, ime, priimek, email, telefon, datum_rojstva, status, datum_vpisa, selekcija_id, tip_clanarine_id, user_id, meseci_clanarine, clanarina_pavzirana, clanarina_pavza_do, clanarina_pavza_opomba, selekcije(ime), tipi_clanarin(ime, cena)",
         )
         .eq("klub_id", klubId)
         .order("priimek");
@@ -184,7 +184,7 @@ export function getCachedTipiClanarin(klubId: string) {
       const supabase = createAdminClient();
       const { data } = await supabase
         .from("tipi_clanarin")
-        .select("id, ime, cena, obdobje, opis")
+        .select("id, ime, cena, obdobje, opis, samodejno, dan_v_mesecu, mesec_v_letu, rok_dni, poslji_email, meseci")
         .eq("klub_id", klubId)
         .order("ime");
       return data ?? [];

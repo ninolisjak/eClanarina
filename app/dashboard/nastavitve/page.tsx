@@ -25,6 +25,8 @@ export default async function NastavitvePage() {
 
   type Tip = {
     id: string; ime: string; cena: number; obdobje: string; opis: string | null;
+    samodejno: boolean; dan_v_mesecu: number; mesec_v_letu: number;
+    rok_dni: number; poslji_email: boolean; meseci: number[] | null;
   };
 
   type OpomnikiNav = {

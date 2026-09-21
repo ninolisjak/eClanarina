@@ -15,6 +15,11 @@ export interface ClanPatch {
   selekcija_id?: string | null;
   tip_clanarine_id?: string | null;
   datum_vpisa?: string;
+  /** Lastni meseci plačevanja; null = velja nastavitev tipa članarine. */
+  meseci_clanarine?: number[] | null;
+  clanarina_pavzirana?: boolean;
+  clanarina_pavza_do?: string | null;
+  clanarina_pavza_opomba?: string | null;
 }
 
 export interface NovClanPayload {

@@ -23,6 +23,10 @@ interface Clan {
   selekcija_id: string | null;
   tip_clanarine_id: string | null;
   user_id: string | null;
+  meseci_clanarine: number[] | null;
+  clanarina_pavzirana: boolean | null;
+  clanarina_pavza_do: string | null;
+  clanarina_pavza_opomba: string | null;
   selekcije: { ime: string } | null;
   tipi_clanarin: { ime: string; cena: number } | null;
 }

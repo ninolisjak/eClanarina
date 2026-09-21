@@ -53,6 +53,16 @@ export interface Database {
           cena: number;
           obdobje: "mesecno" | "letno" | "polletno";
           opis: string | null;
+          /** Samodejno obračunavanje ponavljajoče se članarine. */
+          samodejno: boolean;
+          /** Dan v mesecu (1–28), ko se članarina obračuna. */
+          dan_v_mesecu: number;
+          /** Mesec (1–12) za letne/polletne članarine. */
+          mesec_v_letu: number;
+          /** Dni do zapadlosti novo ustvarjenega plačila. */
+          rok_dni: number;
+          /** Ali se ob obračunu pošlje e-pošta z UPN QR kodo. */
+          poslji_email: boolean;
           created_at: string;
         };
         Insert: Omit<Database["public"]["Tables"]["tipi_clanarin"]["Row"], "id" | "created_at">;
@@ -91,6 +101,10 @@ export interface Database {
           stevilka: number;
           /** Kdaj je bil članu nazadnje poslan UPN nalog po e-pošti. */
           upn_poslan_at: string | null;
+          /** Tip članarine, iz katerega je nastalo samodejno plačilo. */
+          tip_clanarine_id: string | null;
+          /** Oznaka obdobja pri ponavljajočih članarinah: 2026-09 / 2026-H1 / 2026. */
+          obdobje: string | null;
           created_at: string;
         };
         Insert: Omit<Database["public"]["Tables"]["placila"]["Row"], "id" | "created_at" | "stevilka" | "upn_poslan_at"> &

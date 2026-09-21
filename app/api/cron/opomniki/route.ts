@@ -4,6 +4,7 @@ import { logEvent } from "@/lib/superadmin-log";
 import { sendMail } from "@/lib/mailer";
 import { generirajUpnQrPng } from "@/lib/upn-server";
 import { upnEmailHtml } from "@/lib/emails/upn";
+import { obracunajPonavljajoca } from "@/lib/ponavljajoca";
 
 // Vercel Cron calls this with GET. Secured by CRON_SECRET header.
 export async function GET(req: Request) {
@@ -27,7 +28,19 @@ export async function GET(req: Request) {
   today.setHours(0, 0, 0, 0);
   const todayStr = today.toISOString().slice(0, 10);
 
-  // 1. Plačila s pretečenim rokom označimo kot zapadla (neodvisno od nastavitev opomnikov)
+  // 1. Samodejno obračunamo ponavljajoče se članarine, ki so danes na vrsti
+  //    (ustvari plačila + pošlje UPN QR kodo članom).
+  const obracun = await obracunajPonavljajoca(supabase);
+  if (obracun.ustvarjeno > 0 || obracun.napake.length > 0) {
+    await logEvent(
+      obracun.napake.length > 0 ? "api_error" : "cron_result",
+      "/api/cron/opomniki",
+      `Ponavljajoče članarine: ${obracun.ustvarjeno} ustvarjenih, ${obracun.poslano} poslanih`,
+      { ...obracun },
+    );
+  }
+
+  // 2. Plačila s pretečenim rokom označimo kot zapadla (neodvisno od nastavitev opomnikov)
   const { data: zapadlaRaw, error: zapErr } = await supabase
     .from("placila")
     .update({ status: "zapadlo" })
@@ -39,7 +52,7 @@ export async function GET(req: Request) {
     await logEvent("api_error", "/api/cron/opomniki", "Posodabljanje zapadlih plačil ni uspelo", { napaka: zapErr.message });
   }
 
-  // 2. Load all active reminder configs
+  // 3. Load all active reminder configs
   const { data: nastavitve, error: navErr } = await supabase
     .from("opomniki_nastavitve")
     .select("klub_id, dni_pred, poslji_zapadle, predmet, besedilo")
@@ -49,7 +62,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: navErr.message }, { status: 500 });
   }
   if (!nastavitve || nastavitve.length === 0) {
-    return NextResponse.json({ poslano: 0, zapadlihPosodobljenih, info: "Ni aktivnih konfiguracij" });
+    return NextResponse.json({ poslano: 0, zapadlihPosodobljenih, obracun, info: "Ni aktivnih konfiguracij" });
   }
 
   let skupajPoslano = 0;
@@ -181,5 +194,5 @@ export async function GET(req: Request) {
     { skupajPoslano, napake, zapadlihPosodobljenih }
   );
 
-  return NextResponse.json({ poslano: skupajPoslano, zapadlihPosodobljenih, napake });
+  return NextResponse.json({ poslano: skupajPoslano, zapadlihPosodobljenih, obracun, napake });
 }
