@@ -53,8 +53,8 @@ export function upnEmailText(d: UpnEmailPodatki): string {
     `IBAN: ${formatirajIban(d.iban)}`,
     `Sklic: ${formatirajSklic(d.sklic)}`,
     "",
-    "UPN QR koda je v priponki — skenirajte jo v mobilni banki (Skeniraj in plačaj / UPN QR)",
-    "ali podatke vnesite ročno.",
+    "V priponki je cela položnica v PDF-ju — lahko jo natisnete in odnesete na banko ali pošto,",
+    "ali pa QR kodo skenirate v mobilni banki (Skeniraj in plačaj / UPN QR).",
     "",
     "Lep pozdrav,",
     d.imeKluba,
@@ -88,7 +88,8 @@ export function upnEmailHtml(d: UpnEmailPodatki): string {
         <img src="cid:${esc(d.qrCid)}" alt="UPN QR koda" width="260" height="260" style="width:260px;height:260px;border:1px solid #e2e8f0;border-radius:12px" />
         <p style="font-size:13px;color:#64748b;margin:12px 0 0">
           Odprite mobilno banko, izberite <strong>Skeniraj in plačaj</strong> (UPN QR) in skenirajte kodo.
-          Vsi podatki se izpolnijo samodejno.
+          Vsi podatki se izpolnijo samodejno.<br>
+          V priponki je tudi <strong>cela položnica v PDF-ju</strong>, če jo želite natisniti.
         </p>
       </div>
 

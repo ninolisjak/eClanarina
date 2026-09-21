@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Modal from "./Modal";
 import { generirajUpnQrDataUrl, formatirajSklic } from "@/lib/upn";
 import { formatirajIban } from "@/lib/iban";
-import { Download, QrCode, Copy, Check, Mail, AlertTriangle, Smartphone } from "lucide-react";
+import { Download, QrCode, Copy, Check, Mail, AlertTriangle, Smartphone, FileText } from "lucide-react";
 
 interface Props {
   open: boolean;
@@ -207,8 +207,17 @@ export default function UpnQrModal({ open, onClose, clan, placilo, klub, onPoslj
             )}
 
             <div className="w-full flex flex-col sm:flex-row gap-3">
+              {placilo?.id && (
+                <a
+                  href={`/api/placila/${placilo.id}/polznica`}
+                  className="btn-secondary flex-1"
+                  title="Cela položnica za tisk (PDF)"
+                >
+                  <FileText className="w-5 h-5" /> Položnica (PDF)
+                </a>
+              )}
               <button onClick={handleDownload} className="btn-secondary flex-1">
-                <Download className="w-5 h-5" /> Prenesi PNG
+                <Download className="w-5 h-5" /> QR (PNG)
               </button>
               {lahkoPoslje && (
                 <button

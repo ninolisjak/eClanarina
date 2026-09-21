@@ -5,7 +5,7 @@ import { QrCode } from "lucide-react";
 import UpnQrModal from "./UpnQrModal";
 
 interface Props {
-  placilo: { znesek: number; namen: string | null; sklic: string | null; datum_zapadlosti?: string | null };
+  placilo: { id?: string; znesek: number; namen: string | null; sklic: string | null; datum_zapadlosti?: string | null };
   clan: { ime: string; priimek: string };
   klub: { ime: string; iban: string | null; naslov: string | null; posta: string | null };
 }

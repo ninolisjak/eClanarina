@@ -1,6 +1,7 @@
 import "server-only";
 import { generirajUpnQrPng } from "./upn-server";
-import { sendMail } from "./mailer";
+import { generirajUpnPdf } from "./upn-pdf";
+import { sendMail, type MailAttachment } from "./mailer";
 import { upnEmailHtml, upnEmailText, upnEmailSubject } from "./emails/upn";
 
 /**
@@ -37,6 +38,7 @@ export async function posljiUpnNalog(
   p: UpnPlaciloZaPosiljanje,
   klub: UpnKlubZaPosiljanje,
   uvod?: string | null,
+  moznosti?: { priloziPdf?: boolean },
 ): Promise<UpnPosiljkaRezultat> {
   const email = p.clani?.email?.trim();
   if (!email || !email.includes("@")) {
@@ -81,17 +83,53 @@ export async function posljiUpnNalog(
     uvod: uvod ?? null,
   };
 
+  const priponke: MailAttachment[] = [{ filename: "upn-qr.png", content: qrPng, cid: "upnqr" }];
+
+  // Cela položnica kot PDF — član jo lahko natisne in odnese na banko ali pošto.
+  // Če generiranje spodleti, sporočilo vseeno pošljemo (QR koda je v telesu).
+  if (moznosti?.priloziPdf !== false) {
+    try {
+      const pdf = await generirajUpnPdf({
+        imePlacnika: imeClana,
+        imePrejemnika: klub.ime,
+        ulicaPrejemnika: klub.naslov,
+        krajPrejemnika: klub.posta,
+        iban: klub.iban,
+        znesek: Number(p.znesek),
+        namen,
+        sklic: p.sklic,
+        rokPlacila: p.datum_zapadlosti,
+        nagovor: p.clani?.ime ?? null,
+        sporocilo: uvod ?? null,
+      });
+      priponke.push({ filename: imeDatotekePolznice(namen), content: pdf });
+    } catch {
+      /* brez PDF-ja — QR koda v sporočilu ostane uporabna */
+    }
+  }
+
   const rezultat = await sendMail({
     to: email,
     subject: upnEmailSubject(podatki),
     text: upnEmailText(podatki),
     html: upnEmailHtml(podatki),
-    attachments: [{ filename: "upn-qr.png", content: qrPng, cid: "upnqr" }],
+    attachments: priponke,
     fromName: klub.ime || undefined,
   });
 
   if (!rezultat.ok) return { ok: false, napaka: rezultat.error };
   return { ok: true, email };
+}
+
+/** Varno ime datoteke položnice iz namena plačila. */
+export function imeDatotekePolznice(namen: string): string {
+  const osnova = namen
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return `polznica-${osnova || "clanarina"}.pdf`;
 }
 
 /** Polja, ki jih mora poizvedba vrniti za `posljiUpnNalog`. */
