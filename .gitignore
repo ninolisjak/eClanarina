@@ -8,3 +8,6 @@ out/
 .claude/
 .claude/settings.local.json
 tsconfig.tsbuildinfo
+
+# Začasna mapa za preverjanje builda med tekočim dev serverjem
+.next-check/
