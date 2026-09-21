@@ -3,6 +3,7 @@ import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { logEvent } from "@/lib/superadmin-log";
 import { sendMail } from "@/lib/mailer";
 import { welcomeHtml } from "@/lib/emails/onboarding";
+import { prvaPrijavaHtml, prvaPrijavaText, prvaPrijavaSubject } from "@/lib/emails/prva-prijava";
 
 function esc(s: string): string {
   return s
@@ -117,23 +118,45 @@ export async function GET(req: Request) {
     userId = created.user.id;
   }
 
-  // Generiraj magic link in user ga prejme preko Supabase mail templata.
-  // sessionStorage trika ne moremo uporabiti, zato imeKluba shranimo v user_metadata
-  // (že storjeno zgoraj) — onboarding stran ga prebere.
-  const { error: linkErr } = await admin.auth.admin.generateLink({
+  // Generiraj povezavo za prvo prijavo. `generateLink` je NE pošlje — vrne jo,
+  // zato jo pošljemo sami prek našega SMTP-ja. Uporabnik pristane na strani za
+  // nastavitev gesla (račun je ustvarjen brez njega), od tam pa ga layout sam
+  // pelje v onboarding, ker kluba še nima.
+  const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
     type: "magiclink",
     email: lead.email,
     options: {
-      redirectTo: `${appUrl}/onboarding`,
+      redirectTo: `${appUrl}/ponastavi-geslo`,
     },
   });
 
-  if (linkErr) {
-    await logEvent("api_error", "/api/leads/potrdi", "Napaka pri pošiljanju magic linka", { lead_id: lead.id, error: linkErr.message });
+  const povezava = linkData?.properties?.action_link;
+
+  if (linkErr || !povezava) {
+    await logEvent("api_error", "/api/leads/potrdi", "Napaka pri generiranju povezave za prvo prijavo", { lead_id: lead.id, error: linkErr?.message });
     return new Response(
       htmlPage(
         "Napaka",
-        `<h1 style="color:#dc2626">Napaka pri pošiljanju magic linka</h1><p>${esc(linkErr.message)}</p>`,
+        `<h1 style="color:#dc2626">Napaka pri pripravi prijave</h1><p>${esc(linkErr?.message ?? "povezave ni bilo mogoče ustvariti")}</p>`,
+        "#dc2626"
+      ),
+      { status: 500, headers: { "content-type": "text/html; charset=utf-8" } }
+    );
+  }
+
+  const posiljka = await sendMail({
+    to: lead.email,
+    subject: prvaPrijavaSubject(lead.ime_kluba),
+    text: prvaPrijavaText(lead.ime, lead.ime_kluba, povezava),
+    html: prvaPrijavaHtml(lead.ime, lead.ime_kluba, povezava),
+  });
+
+  if (!posiljka.ok) {
+    await logEvent("api_error", "/api/leads/potrdi", "Povezave za prvo prijavo ni bilo mogoče poslati", { lead_id: lead.id, error: posiljka.error });
+    return new Response(
+      htmlPage(
+        "Napaka",
+        `<h1 style="color:#dc2626">Sporočila ni bilo mogoče poslati</h1><p>Poskusite znova čez nekaj minut ali nam pišite na info@klubis.si.</p>`,
         "#dc2626"
       ),
       { status: 500, headers: { "content-type": "text/html; charset=utf-8" } }

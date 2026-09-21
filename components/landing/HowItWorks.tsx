@@ -6,8 +6,8 @@ import { useReveal, revealUp, revealPop } from "@/hooks/useReveal";
 const steps = [
   {
     num: "01",
-    title: "Registrirajte klub",
-    desc: "Odprite račun v 2 minutah. Brez nameščanja, brez kreditne kartice. Takoj dostop do vseh funkcij.",
+    title: "Prijavite klub",
+    desc: "Izpolnite prijavo v 2 minutah. Brez nameščanja, brez kreditne kartice. Prijavo pregledamo in vam pošljemo povezavo za prvo prijavo.",
   },
   {
     num: "02",

@@ -2,24 +2,25 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { Mail, Lock, User, Building2, Eye, EyeOff, UserPlus } from "lucide-react";
+import { Mail, User, Building2, Phone, Send, CheckCircle2 } from "lucide-react";
 
+/**
+ * Vstop v pilotni program. Računa se tu ne ustvari — prijava gre v `leads`,
+ * ekipa jo odobri v /superadmin/leadi, uporabnik pa nato po e-pošti prejme
+ * povezavo za prvo prijavo. Isti obrazec je na landingu kot SignupModal.
+ */
 export default function RegistracijaPage() {
-  const router = useRouter();
   const [form, setForm] = useState({
     ime: "",
     priimek: "",
     imeKluba: "",
     email: "",
-    geslo: "",
-    geslo2: "",
+    telefon: "",
   });
-  const [prikaziGeslo, setPrikaziGeslo] = useState(false);
   const [soglasje, setSoglasje] = useState(false);
   const [napaka, setNapaka] = useState("");
   const [loading, setLoading] = useState(false);
+  const [poslano, setPoslano] = useState(false);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -28,52 +29,54 @@ export default function RegistracijaPage() {
     e.preventDefault();
     setNapaka("");
 
-    if (form.geslo !== form.geslo2) {
-      setNapaka("Gesli se ne ujemata.");
-      return;
-    }
-    if (form.geslo.length < 8) {
-      setNapaka("Geslo mora imeti vsaj 8 znakov.");
-      return;
-    }
     if (!soglasje) {
-      setNapaka("Za nadaljevanje se morate strinjati s pogoji uporabe in politiko zasebnosti.");
+      setNapaka("Za prijavo se morate strinjati s pogoji uporabe in politiko zasebnosti.");
       return;
     }
 
     setLoading(true);
-    const supabase = createClient();
-
-    const { error } = await supabase.auth.signUp({
-      email: form.email,
-      password: form.geslo,
-      options: {
-        data: {
-          ime: form.ime,
-          priimek: form.priimek,
-          soglasje_sprejeto_at: new Date().toISOString(),
-        },
-      },
-    });
-
-    if (error) {
-      setNapaka(error.message === "User already registered"
-        ? "Ta email je že registriran. Poskusite se prijaviti."
-        : "Napaka pri registraciji. Preverite podatke.");
+    try {
+      const res = await fetch("/api/leads/prijava", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...form, soglasje }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setNapaka(data.error || "Prijave ni bilo mogoče poslati. Poskusite znova.");
+        setLoading(false);
+        return;
+      }
+      setPoslano(true);
+    } catch {
+      setNapaka("Povezave s strežnikom ni bilo mogoče vzpostaviti. Poskusite znova.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    // Store club name in sessionStorage for the onboarding page
-    sessionStorage.setItem("imeKluba", form.imeKluba);
-    router.push("/onboarding");
   };
+
+  if (poslano) {
+    return (
+      <div className="card p-8 text-center">
+        <CheckCircle2 className="w-12 h-12 text-brand-500 mx-auto mb-4" />
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Hvala za prijavo!</h1>
+        <p className="text-base text-slate-500 dark:text-slate-400">
+          Prijavo bomo pregledali v najkrajšem možnem času. Po odobritvi vam na{" "}
+          <span className="font-semibold text-slate-700 dark:text-slate-200">{form.email}</span>{" "}
+          pošljemo povezavo za prvo prijavo.
+        </p>
+        <Link href="/" className="btn-secondary w-full mt-7">
+          Nazaj na domačo stran
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="card p-8">
-      <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Ustvarite račun</h1>
+      <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Prijava v pilotni program</h1>
       <p className="text-base text-slate-500 dark:text-slate-400 mb-7">
-        Registrirajte vaš klub — brezplačno za 30 dni
+        Prvi mesec je brezplačen. Izpolnite obrazec — prijavo pregledamo in vam pošljemo povezavo za prvo prijavo.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -106,41 +109,30 @@ export default function RegistracijaPage() {
           <label className="block text-base font-semibold mb-2">Email naslov</label>
           <div className="relative">
             <Mail className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-            <input type="email" required autoComplete="email" className="input pl-12"
-              placeholder="vase@email.si" value={form.email} onChange={set("email")} />
+            <input type="email" required autoComplete="email" className="input pl-12" placeholder="vase@email.si"
+              value={form.email} onChange={set("email")} />
           </div>
         </div>
 
         <div>
-          <label className="block text-base font-semibold mb-2">Geslo</label>
+          <label className="block text-base font-semibold mb-2">
+            Telefon <span className="font-normal text-slate-400">(neobvezno)</span>
+          </label>
           <div className="relative">
-            <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-            <input type={prikaziGeslo ? "text" : "password"} required className="input pl-12 pr-12"
-              placeholder="Vsaj 8 znakov" value={form.geslo} onChange={set("geslo")} />
-            <button type="button" onClick={() => setPrikaziGeslo(v => !v)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-              {prikaziGeslo ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-            </button>
+            <Phone className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input type="tel" className="input pl-12" placeholder="040 123 456"
+              value={form.telefon} onChange={set("telefon")} />
           </div>
         </div>
 
-        <div>
-          <label className="block text-base font-semibold mb-2">Potrdi geslo</label>
-          <div className="relative">
-            <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-            <input type={prikaziGeslo ? "text" : "password"} required className="input pl-12"
-              placeholder="Ponovi geslo" value={form.geslo2} onChange={set("geslo2")} />
-          </div>
-        </div>
-
-        <label className="flex items-start gap-2.5">
+        <label className="flex items-start gap-3 text-base text-slate-600 dark:text-slate-400">
           <input
             type="checkbox"
             checked={soglasje}
             onChange={(e) => setSoglasje(e.target.checked)}
-            className="mt-1 w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500/30 shrink-0"
+            className="mt-1 w-5 h-5 rounded border-navy-300 text-brand-500 focus:ring-brand-500/30"
           />
-          <span className="text-base text-slate-600 dark:text-slate-400 leading-snug">
+          <span>
             Strinjam se s{" "}
             <Link href="/pogoji" target="_blank" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
               pogoji uporabe
@@ -149,7 +141,7 @@ export default function RegistracijaPage() {
             <Link href="/zasebnost" target="_blank" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
               politiko zasebnosti
             </Link>
-            , vključno s pogodbo o obdelavi osebnih podatkov.
+            .
           </span>
         </label>
 
@@ -159,28 +151,15 @@ export default function RegistracijaPage() {
           </div>
         )}
 
-        <button type="submit" disabled={loading || !soglasje} className="btn-primary w-full">
-          {loading ? (
-            <span className="inline-flex items-center gap-2">
-              <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>
-              Ustvarjam račun…
-            </span>
-          ) : (
-            <>
-              <UserPlus className="w-5 h-5" />
-              Ustvari račun
-            </>
-          )}
+        <button type="submit" disabled={loading} className="btn-primary w-full">
+          {loading ? "Pošiljam…" : <><Send className="w-5 h-5" /> Pošlji prijavo</>}
         </button>
       </form>
 
       <p className="mt-6 text-center text-base text-slate-600 dark:text-slate-400">
         Že imate račun?{" "}
         <Link href="/prijava" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
-          Prijava
+          Prijavite se
         </Link>
       </p>
     </div>

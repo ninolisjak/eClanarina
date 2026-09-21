@@ -40,7 +40,13 @@ export default function OnboardingPage() {
         return;
       }
 
-      const ime = sessionStorage.getItem("imeKluba") || "Moj klub";
+      // Ime kluba pride iz user_metadata (nastavi ga /api/leads/potrdi ob
+      // ustvarjanju računa). sessionStorage ostane kot rezerva, ker se izgubi,
+      // če uporabnik povezavo odpre na drugi napravi.
+      const ime =
+        sessionStorage.getItem("imeKluba") ||
+        (user.user_metadata?.ime_kluba as string | undefined)?.trim() ||
+        "Moj klub";
       sessionStorage.removeItem("imeKluba");
 
       const { error: rpcErr } = await supabase

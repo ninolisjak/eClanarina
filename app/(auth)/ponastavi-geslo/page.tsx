@@ -19,6 +19,7 @@ export default function PonastaviGesloPage() {
   const [pripravljen, setPripravljen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [koncano, setKoncano] = useState(false);
+  const [prvaPrijava, setPrvaPrijava] = useState(false);
 
   // Iz povezave v e-pošti vzpostavimo sejo. Supabase glede na nastavitve projekta
   // vrne token v hashu (#access_token), kot ?token_hash ali kot ?code (PKCE),
@@ -27,15 +28,26 @@ export default function PonastaviGesloPage() {
     const supabase = createClient();
     let zivo = true;
 
-    const sprejmi = (naslov: string | null | undefined) => {
-      if (!zivo) return;
-      setEmail(naslov ?? "");
+    const sprejmi = (uporabnik: { id: string; email?: string | null } | null | undefined) => {
+      if (!zivo || !uporabnik) return;
+      setEmail(uporabnik.email ?? "");
       setPripravljen(true);
       setNapaka("");
+
+      // Kdor kluba še nima, prihaja s povezave za prvo prijavo in ne ponastavlja
+      // gesla, ampak ga nastavlja prvič — besedilo naj to pove.
+      supabase
+        .from("profili")
+        .select("klub_id")
+        .eq("id", uporabnik.id)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (zivo && !(data as { klub_id: string | null } | null)?.klub_id) setPrvaPrijava(true);
+        });
     };
 
     const { data: narocnina } = supabase.auth.onAuthStateChange((_event, seja) => {
-      if (seja) sprejmi(seja.user.email);
+      if (seja) sprejmi(seja.user);
     });
 
     (async () => {
@@ -53,7 +65,7 @@ export default function PonastaviGesloPage() {
           access_token: accessToken,
           refresh_token: hash.get("refresh_token") ?? "",
         });
-        if (!error && data.user) sprejmi(data.user.email);
+        if (!error && data.user) sprejmi(data.user);
         else await zadnjiPoskus();
         return;
       }
@@ -64,7 +76,7 @@ export default function PonastaviGesloPage() {
           type: "recovery",
           token_hash: tokenHash,
         });
-        if (!error && data.user) sprejmi(data.user.email);
+        if (!error && data.user) sprejmi(data.user);
         else await zadnjiPoskus();
         return;
       }
@@ -72,7 +84,7 @@ export default function PonastaviGesloPage() {
       const code = query.get("code");
       if (code) {
         const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-        if (!error && data.user) sprejmi(data.user.email);
+        if (!error && data.user) sprejmi(data.user);
         else await zadnjiPoskus();
         return;
       }
@@ -84,7 +96,7 @@ export default function PonastaviGesloPage() {
     // napako vedno še enkrat preverimo, ali seja obstaja.
     async function zadnjiPoskus() {
       const { data } = await supabase.auth.getSession();
-      if (data.session) sprejmi(data.session.user.email);
+      if (data.session) sprejmi(data.session.user);
       else if (zivo) setNapaka(POTEKLA);
     }
 
@@ -132,7 +144,9 @@ export default function PonastaviGesloPage() {
     return (
       <div className="card p-8 text-center">
         <CheckCircle2 className="w-12 h-12 text-brand-500 mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Geslo je spremenjeno</h1>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+          {prvaPrijava ? "Geslo je nastavljeno" : "Geslo je spremenjeno"}
+        </h1>
         <p className="text-base text-slate-500 dark:text-slate-400">Preusmerjam vas v aplikacijo…</p>
       </div>
     );
@@ -140,12 +154,15 @@ export default function PonastaviGesloPage() {
 
   return (
     <div className="card p-8">
-      <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Novo geslo</h1>
+      <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
+        {prvaPrijava ? "Dobrodošli!" : "Novo geslo"}
+      </h1>
       <p className="text-base text-slate-500 dark:text-slate-400 mb-7">
         {pripravljen && email ? (
           <>
-            Nastavljate novo geslo za{" "}
+            {prvaPrijava ? "Nastavite geslo za " : "Nastavljate novo geslo za "}
             <span className="font-semibold text-slate-700 dark:text-slate-200">{email}</span>
+            {prvaPrijava ? ". Z njim se boste prijavljali odslej naprej." : ""}
           </>
         ) : (
           "Vpišite novo geslo za svoj račun."
@@ -161,7 +178,9 @@ export default function PonastaviGesloPage() {
       {pripravljen ? (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-base font-semibold mb-2">Novo geslo</label>
+            <label className="block text-base font-semibold mb-2">
+              {prvaPrijava ? "Geslo" : "Novo geslo"}
+            </label>
             <div className="relative">
               <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <input
@@ -194,7 +213,7 @@ export default function PonastaviGesloPage() {
                 required
                 autoComplete="new-password"
                 className="input pl-12"
-                placeholder="Ponovite novo geslo"
+                placeholder="Ponovite geslo"
                 value={geslo2}
                 onChange={(e) => setGeslo2(e.target.value)}
               />
@@ -202,7 +221,7 @@ export default function PonastaviGesloPage() {
           </div>
 
           <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? "Shranjujem…" : <><KeyRound className="w-5 h-5" /> Shrani geslo</>}
+            {loading ? "Shranjujem…" : <><KeyRound className="w-5 h-5" /> {prvaPrijava ? "Nastavi geslo in nadaljuj" : "Shrani geslo"}</>}
           </button>
         </form>
       ) : napaka ? (
