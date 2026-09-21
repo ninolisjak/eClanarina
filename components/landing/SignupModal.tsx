@@ -15,6 +15,7 @@ export default function SignupModal({ open, onClose }: Props) {
     imeKluba: "",
     email: "",
     telefon: "",
+    spletnaStran: "",
   });
   const [soglasje, setSoglasje] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -37,7 +38,7 @@ export default function SignupModal({ open, onClose }: Props) {
   useEffect(() => {
     if (!open) {
       const t = setTimeout(() => {
-        setForm({ ime: "", priimek: "", imeKluba: "", email: "", telefon: "" });
+        setForm({ ime: "", priimek: "", imeKluba: "", email: "", telefon: "", spletnaStran: "" });
         setSoglasje(false);
         setError("");
         setSuccess(false);
@@ -153,6 +154,19 @@ export default function SignupModal({ open, onClose }: Props) {
             </p>
 
             <form onSubmit={submit} className="space-y-3.5">
+        {/* Past za bote: skrito polje, ki ga človek ne izpolni. */}
+        <div aria-hidden="true" className="absolute left-[-9999px] w-px h-px overflow-hidden">
+          <label htmlFor="lp-spletna-stran">Spletna stran</label>
+          <input
+            id="lp-spletna-stran"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={form.spletnaStran}
+            onChange={set("spletnaStran")}
+          />
+        </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[12px] font-semibold text-gray-700 mb-1.5">

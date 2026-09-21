@@ -16,6 +16,7 @@ export default function RegistracijaPage() {
     imeKluba: "",
     email: "",
     telefon: "",
+    spletnaStran: "",
   });
   const [soglasje, setSoglasje] = useState(false);
   const [napaka, setNapaka] = useState("");
@@ -80,6 +81,19 @@ export default function RegistracijaPage() {
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Past za bote: skrito polje, ki ga človek ne izpolni. */}
+        <div aria-hidden="true" className="absolute left-[-9999px] w-px h-px overflow-hidden">
+          <label htmlFor="reg-spletna-stran">Spletna stran</label>
+          <input
+            id="reg-spletna-stran"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={form.spletnaStran}
+            onChange={set("spletnaStran")}
+          />
+        </div>
+
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-base font-semibold mb-2">Ime</label>

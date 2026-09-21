@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { sendMail, isMailerConfigured } from "@/lib/mailer";
 import { logEvent } from "@/lib/superadmin-log";
+import { ipHashZahtevka, predUrami } from "@/lib/rate-limit";
 
 interface Body {
   email?: string;
@@ -10,7 +11,14 @@ interface Body {
   imeKluba?: string;
   telefon?: string;
   soglasje?: boolean;
+  /** Past za bote — polje je v obrazcu skrito in mora ostati prazno. */
+  spletnaStran?: string;
 }
+
+/** Koliko prijav dovolimo z istega omrežja v 24 urah. */
+const NAJVEC_NA_IP = 3;
+/** Koliko prijav skupaj dovolimo v eni uri — varovalka za SMTP kvoto. */
+const NAJVEC_SKUPAJ = 40;
 
 function esc(s: string): string {
   return s
@@ -21,7 +29,15 @@ function esc(s: string): string {
 }
 
 export async function POST(req: Request) {
-  const { email, ime, priimek, imeKluba, telefon, soglasje } = (await req.json()) as Body;
+  const { email, ime, priimek, imeKluba, telefon, soglasje, spletnaStran } =
+    (await req.json()) as Body;
+
+  // Bot je izpolnil skrito polje. Vrnemo uspeh, da skripta ne ugotovi, da je
+  // bila zaznana — v resnici ne shranimo in ne pošljemo ničesar.
+  if (spletnaStran && spletnaStran.trim() !== "") {
+    await logEvent("info", "/api/leads/prijava", "Prijava ujeta v past za bote", { email });
+    return NextResponse.json({ ok: true });
+  }
 
   if (!email || !email.includes("@")) {
     return NextResponse.json({ error: "Neveljaven email." }, { status: 400 });
@@ -55,6 +71,40 @@ export async function POST(req: Request) {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  // Omejitev pogostosti. Stolpec ip_hash doda migrate_leads_ip.sql; dokler ta
+  // ni pognana, poizvedba vrne napako in preverjanje preprosto preskočimo,
+  // da obrazec zaradi tega ne neha delovati.
+  const ipHash = ipHashZahtevka(req);
+
+  if (ipHash) {
+    const { count, error } = await admin
+      .from("leads")
+      .select("id", { count: "exact", head: true })
+      .eq("ip_hash", ipHash)
+      .gte("created_at", predUrami(24));
+
+    if (!error && (count ?? 0) >= NAJVEC_NA_IP) {
+      await logEvent("info", "/api/leads/prijava", "Zavrnjeno zaradi omejitve na IP", { email, count });
+      return NextResponse.json(
+        { error: "Iz vašega omrežja je prišlo preveč prijav. Poskusite znova jutri ali nam pišite na info@klubis.si." },
+        { status: 429 }
+      );
+    }
+  }
+
+  const { count: vseZadnjoUro } = await admin
+    .from("leads")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", predUrami(1));
+
+  if ((vseZadnjoUro ?? 0) >= NAJVEC_SKUPAJ) {
+    await logEvent("api_error", "/api/leads/prijava", "Dosežena skupna urna omejitev prijav", { vseZadnjoUro });
+    return NextResponse.json(
+      { error: "Trenutno prejemamo veliko prijav. Poskusite znova čez eno uro." },
+      { status: 429 }
+    );
+  }
+
   // Preveri če je email že enkrat aplikiral
   const { data: existing } = await admin
     .from("leads")
@@ -70,18 +120,29 @@ export async function POST(req: Request) {
     );
   }
 
-  const { data: lead, error: insertErr } = await admin
+  const vrstica = {
+    email,
+    ime: ime.trim(),
+    priimek: priimek.trim(),
+    ime_kluba: imeKluba.trim(),
+    telefon: telefon?.trim() || null,
+    soglasje_sprejeto_at: new Date().toISOString(),
+  };
+
+  let { data: lead, error: insertErr } = await admin
     .from("leads")
-    .insert({
-      email,
-      ime: ime.trim(),
-      priimek: priimek.trim(),
-      ime_kluba: imeKluba.trim(),
-      telefon: telefon?.trim() || null,
-      soglasje_sprejeto_at: new Date().toISOString(),
-    })
+    .insert({ ...vrstica, ip_hash: ipHash })
     .select("id, approval_token")
     .single();
+
+  // Baza brez migrate_leads_ip.sql — vpišemo brez zgoščenega IP-ja.
+  if (insertErr && insertErr.message?.includes("ip_hash")) {
+    ({ data: lead, error: insertErr } = await admin
+      .from("leads")
+      .insert(vrstica)
+      .select("id, approval_token")
+      .single());
+  }
 
   if (insertErr || !lead) {
     return NextResponse.json(
