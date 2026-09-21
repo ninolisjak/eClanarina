@@ -8,7 +8,8 @@ import PosljiUpnVsemButton from "@/components/PosljiUpnVsemButton";
 import PlacilaExportButton from "@/components/PlacilaExportButton";
 import PlacilaTable from "@/components/PlacilaTable";
 import { formatEUR } from "@/lib/mockData";
-import { QrCode, CheckCircle2, XCircle, Wallet, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { QrCode, CheckCircle2, XCircle, Wallet, AlertTriangle, FileUp } from "lucide-react";
 
 export default async function PlacilaPage() {
   await zahtevaj((d) => d.placila);
@@ -54,6 +55,10 @@ export default async function PlacilaPage() {
         description="Pregled vseh članarin – kdo je plačal, kdo še ne in komu poslati UPN nalog."
         actions={
           <>
+            <Link href="/dashboard/placila/izpiski" className="btn-secondary">
+              <FileUp className="w-5 h-5" />
+              Bančni izpiski
+            </Link>
             <PlacilaExportButton seznam={seznam} />
             <BulkPlacilaModal clani={clani} tipi={tipi} hasIban={hasIban} />
             <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} hasIban={hasIban} />
