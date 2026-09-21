@@ -57,7 +57,15 @@ export default function PrijavaPage() {
         </div>
 
         <div>
-          <label className="block text-base font-semibold mb-2">Geslo</label>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-base font-semibold">Geslo</label>
+            <Link
+              href="/pozabljeno-geslo"
+              className="text-base font-medium text-brand-600 hover:underline dark:text-brand-400"
+            >
+              Pozabljeno geslo?
+            </Link>
+          </div>
           <div className="relative">
             <Lock className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
