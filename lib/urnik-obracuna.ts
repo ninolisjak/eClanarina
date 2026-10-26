@@ -1,8 +1,10 @@
 /**
  * Urnik samodejnega obračunavanja — kdaj se tip članarine obračuna.
  *
- * Brez odvisnosti od strežnika, da ga lahko poleg dnevnega crona
- * (lib/ponavljajoca.ts) uporablja tudi brskalnik.
+ * Brez odvisnosti od strežnika, ker ga uporabljata oba: dnevni cron
+ * (lib/ponavljajoca.ts) in nastavitve v brskalniku, ki prikažejo datum
+ * naslednjega obračuna. Tako prikazani datum ne more odstopati od dneva,
+ * ko cron dejansko pošlje plačila.
  */
 
 export interface TipZaUrnik {
@@ -12,6 +14,9 @@ export interface TipZaUrnik {
   /** Meseci (1–12), v katerih se članarina plačuje; prazno/NULL = vsi. */
   meseci?: number[] | null;
 }
+
+/** Ura (UTC), ob kateri teče dnevni cron — mora se ujemati z vercel.json ("0 7 * * *"). */
+export const CRON_URA_UTC = 7;
 
 /** Datum v Ljubljani (ne UTC) — cron teče ob 07:00 UTC, kar je lahko že naslednji dan drugod. */
 export function danesLjubljana(now: Date = new Date()): { leto: number; mesec: number; dan: number; iso: string } {
@@ -51,4 +56,58 @@ export function seObracunaDanes(tip: TipZaUrnik, leto: number, mesec: number, da
     return mesec === tip.mesec_v_letu || mesec === drugi;
   }
   return false;
+}
+
+/** Ali je današnji (ljubljanski) cron že tekel? Po polnoči v Ljubljani, a pred polnočjo UTC, še ni. */
+export function danasnjiCronZeTekel(now: Date = new Date()): boolean {
+  const utcIso = now.toISOString().slice(0, 10);
+  return danesLjubljana(now).iso === utcIso && now.getUTCHours() >= CRON_URA_UTC;
+}
+
+export interface NaslednjiObracun {
+  /** Datum naslednjega obračuna (YYYY-MM-DD) ali null, če ga po urniku ni. */
+  datum: string | null;
+  /** Danes bi bil dan obračuna, a je cron že tekel — nastavitev velja šele za naslednjič. */
+  danesZamujeno: boolean;
+}
+
+/**
+ * Prvi dan, ko bo cron ta tip obračunal. Upošteva izbrane mesece tipa
+ * (cron v drugih mesecih nikomur ne obračuna), ne pa izjem posameznih članov.
+ */
+export function naslednjiObracun(tip: TipZaUrnik, now: Date = new Date()): NaslednjiObracun {
+  const { leto, mesec, dan } = danesLjubljana(now);
+  const meseci = tip.meseci && tip.meseci.length > 0 ? tip.meseci : null;
+  const velja = (l: number, m: number, d: number) =>
+    seObracunaDanes(tip, l, m, d) && (!meseci || meseci.includes(m));
+
+  const zeTekel = danasnjiCronZeTekel(now);
+  const danesZamujeno = zeTekel && velja(leto, mesec, dan);
+
+  // Leto in en dan dovolj pokrijeta vsako obdobje, tudi letno.
+  const dt = new Date(Date.UTC(leto, mesec - 1, dan));
+  for (let i = zeTekel ? 1 : 0; i <= 366; i++) {
+    const d = new Date(dt);
+    d.setUTCDate(dt.getUTCDate() + i);
+    if (velja(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate())) {
+      return { datum: d.toISOString().slice(0, 10), danesZamujeno };
+    }
+  }
+  return { datum: null, danesZamujeno };
+}
+
+/** 2026-11-05 → "05. 11. 2026" */
+export function formatDatumSl(iso: string): string {
+  const [l, m, d] = iso.split("-");
+  return `${d}. ${m}. ${l}`;
+}
+
+/** Ura crona po ljubljanskem času ("09:00" poleti, "08:00" pozimi). */
+export function uraCronaLjubljana(now: Date = new Date()): string {
+  const { leto, mesec, dan } = danesLjubljana(now);
+  return new Intl.DateTimeFormat("sl-SI", {
+    timeZone: "Europe/Ljubljana",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(Date.UTC(leto, mesec - 1, dan, CRON_URA_UTC)));
 }

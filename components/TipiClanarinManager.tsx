@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { dodajTipClanarine, urediTipClanarine, zbrisiTipClanarine } from "@/app/actions/nastavitve";
-import { Plus, Pencil, Trash2, Wallet, RefreshCw, Mail, CalendarRange } from "lucide-react";
+import { Plus, Pencil, Trash2, Wallet, RefreshCw, Mail, CalendarRange, AlertTriangle } from "lucide-react";
 import Modal from "./Modal";
 import MeseciIzbira, { VSI_MESECI, opisMesecev } from "./MeseciIzbira";
+import { naslednjiObracun, formatDatumSl, uraCronaLjubljana } from "@/lib/urnik-obracuna";
 
 interface Tip {
   id: string;
@@ -120,6 +121,14 @@ export default function TipiClanarinManager({ klubId, tipi }: Props) {
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setForm((f) => ({ ...f, [k]: Number(e.target.value) }));
 
+  // Ista funkcija kot v cronu, zato se prikazani datum ujema z dejanskim obračunom.
+  const urnikForme = naslednjiObracun({
+    obdobje: form.obdobje,
+    dan_v_mesecu: form.dan_v_mesecu,
+    mesec_v_letu: form.mesec_v_letu,
+    meseci: form.obdobje === "mesecno" ? form.meseci : null,
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setNapaka("");
@@ -217,6 +226,24 @@ export default function TipiClanarinManager({ klubId, tipi }: Props) {
                     </span>
                   </div>
                 )}
+                {t.samodejno && (() => {
+                  const { datum } = naslednjiObracun({
+                    obdobje: t.obdobje,
+                    dan_v_mesecu: t.dan_v_mesecu ?? 1,
+                    mesec_v_letu: t.mesec_v_letu ?? 9,
+                    meseci: t.meseci,
+                  });
+                  return (
+                    // Datum je odvisen od trenutnega časa, ki se med strežnikom in brskalnikom lahko razlikuje.
+                    <div className="text-xs text-navy-500 dark:text-dc-200 mt-0.5" suppressHydrationWarning>
+                      {datum ? (
+                        <>Naslednji obračun: <strong className="text-navy-700 dark:text-dc-100">{formatDatumSl(datum)}</strong></>
+                      ) : (
+                        "Ni naslednjega obračuna — izbrani meseci izključujejo vse termine"
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
               <div className="flex items-center gap-1">
                 <button
@@ -389,7 +416,28 @@ export default function TipiClanarinManager({ klubId, tipi }: Props) {
                   {form.poslji_email
                     ? " Vsak aktivni član s tem tipom bo isti dan prejel e-pošto z UPN QR kodo."
                     : " E-pošta se ne pošlje — plačila boste poslali ročno s strani Plačila."}
+                  <div className="mt-2 pt-2 border-t border-brand-100 dark:border-dg-700/30">
+                    {urnikForme.datum ? (
+                      <>
+                        Naslednji obračun: <strong>{formatDatumSl(urnikForme.datum)}</strong> okoli{" "}
+                        <strong>{uraCronaLjubljana()}</strong>.
+                      </>
+                    ) : (
+                      "Izbrani meseci plačevanja izključujejo vse termine — članarina se ne bo nikoli obračunala."
+                    )}
+                  </div>
                 </div>
+
+                {urnikForme.danesZamujeno && (
+                  <div className="flex gap-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>
+                      Danes je dan obračuna, a samodejni obračun je danes že tekel (ob {uraCronaLjubljana()}).
+                      Če ta datum nastavljate šele zdaj, se danes ne bo obračunalo nič. Plačila za to obdobje
+                      lahko ustvarite ročno na strani <strong>Plačila → Članarine za vse</strong>.
+                    </span>
+                  </div>
+                )}
               </>
             )}
           </div>
