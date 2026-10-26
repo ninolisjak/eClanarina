@@ -13,6 +13,9 @@ interface Props {
   clani: Clan[];
   tipi: Tip[];
   hasIban?: boolean;
+  /** Izbrana selekcija s strani Plačila ("brez" = člani brez selekcije); `clani` so že filtrirani. */
+  selekcijaId?: string | null;
+  selekcijaIme?: string | null;
 }
 
 function plusDni(dni: number): string {
@@ -23,7 +26,7 @@ function plusDni(dni: number): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-export default function BulkPlacilaModal({ clani, tipi, hasIban = true }: Props) {
+export default function BulkPlacilaModal({ clani, tipi, hasIban = true, selekcijaId = null, selekcijaIme = null }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -71,6 +74,7 @@ export default function BulkPlacilaModal({ clani, tipi, hasIban = true }: Props)
       datum_zapadlosti: form.datum_zapadlosti || null,
       samo_aktivni: form.samo_aktivni,
       znesek,
+      selekcija_id: selekcijaId,
     });
     setLoading(false);
     if (r.napaka) { setNapaka(r.napaka); return; }
@@ -82,14 +86,18 @@ export default function BulkPlacilaModal({ clani, tipi, hasIban = true }: Props)
     <>
       <button onClick={() => setOpen(true)} className="btn-secondary" disabled={clani.length === 0} title="Ustvari plačilo za vse člane naenkrat">
         <Users className="w-5 h-5" />
-        Članarine za vse
+        {selekcijaIme ? `Članarine — ${selekcijaIme}` : "Članarine za vse"}
       </button>
 
       <Modal
         open={open}
         onClose={close}
-        title="Članarine za vse člane"
-        description="Ustvari po eno plačilo za vsakega člana — znesek se vzame iz njegovega tipa članarine."
+        title={selekcijaIme ? `Članarine — ${selekcijaIme}` : "Članarine za vse člane"}
+        description={
+          selekcijaIme
+            ? "Ustvari po eno plačilo za vsakega člana iz izbrane skupine — znesek se vzame iz njegovega tipa članarine."
+            : "Ustvari po eno plačilo za vsakega člana — znesek se vzame iz njegovega tipa članarine."
+        }
         size="lg"
       >
         {rezultat ? (
@@ -128,7 +136,9 @@ export default function BulkPlacilaModal({ clani, tipi, hasIban = true }: Props)
             <div>
               <label className="block text-base font-semibold mb-2">Komu</label>
               <select className="input" value={form.tip_id} onChange={(e) => setForm((f) => ({ ...f, tip_id: e.target.value }))}>
-                <option value="vsi">Vsi člani z dodeljenim tipom članarine</option>
+                <option value="vsi">
+                  {selekcijaIme ? `${selekcijaIme}: vsi člani z dodeljenim tipom članarine` : "Vsi člani z dodeljenim tipom članarine"}
+                </option>
                 {tipi.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.ime} — {Number(t.cena).toLocaleString("sl-SI", { style: "currency", currency: "EUR" })}

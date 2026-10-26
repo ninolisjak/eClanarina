@@ -8,7 +8,7 @@ import PageHeader from "@/components/PageHeader";
 import ClaniTable from "@/components/ClaniTable";
 import AddClanModal from "@/components/AddClanModal";
 import SelekcijaActions from "@/components/SelekcijaActions";
-import { ArrowLeft, UserCog, Clock, Users } from "lucide-react";
+import { ArrowLeft, UserCog, Clock, Users, Wallet } from "lucide-react";
 
 export default async function SelekcijaDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -73,16 +73,26 @@ export default async function SelekcijaDetailPage({ params }: { params: Promise<
         title={selekcija.ime}
         description={`${seznam.length} ${seznam.length === 1 ? "član" : "članov"}`}
         actions={
-          lahkoUreja ? (
+          lahkoUreja || perms.placila ? (
             <div className="flex gap-2 flex-wrap">
-              <SelekcijaActions
-                klubId={klubId}
-                selekcija={selekcija}
-                trenerji={trenerji}
-                variant="buttons"
-                redirectOnDelete="/dashboard/selekcije"
-              />
-              <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} defaultSelekcijaId={id} />
+              {perms.placila && (
+                <Link href={`/dashboard/placila?selekcija=${id}`} className="btn-secondary">
+                  <Wallet className="w-5 h-5" />
+                  Plačila
+                </Link>
+              )}
+              {lahkoUreja && (
+                <>
+                  <SelekcijaActions
+                    klubId={klubId}
+                    selekcija={selekcija}
+                    trenerji={trenerji}
+                    variant="buttons"
+                    redirectOnDelete="/dashboard/selekcije"
+                  />
+                  <AddClanModal klubId={klubId} selekcije={selekcije} tipi={tipi} defaultSelekcijaId={id} />
+                </>
+              )}
             </div>
           ) : undefined
         }

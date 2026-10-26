@@ -10,9 +10,12 @@ interface Props {
   stevilo: number;
   /** Število odprtih plačil brez e-pošte člana. */
   brezEmaila: number;
+  /** Omeji pošiljanje na eno selekcijo ("brez" = člani brez selekcije). */
+  selekcijaId?: string | null;
+  selekcijaIme?: string | null;
 }
 
-export default function PosljiUpnVsemButton({ stevilo, brezEmaila }: Props) {
+export default function PosljiUpnVsemButton({ stevilo, brezEmaila, selekcijaId = null, selekcijaIme = null }: Props) {
   const router = useRouter();
   const [potrdi, setPotrdi] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,7 +23,7 @@ export default function PosljiUpnVsemButton({ stevilo, brezEmaila }: Props) {
 
   const poslji = async () => {
     setLoading(true);
-    const r = await posljiUpnVsem();
+    const r = await posljiUpnVsem(selekcijaId);
     setLoading(false);
     setRezultat(r);
     if (!r.napaka) router.refresh();
@@ -30,7 +33,7 @@ export default function PosljiUpnVsemButton({ stevilo, brezEmaila }: Props) {
     <>
       <button onClick={() => { setRezultat(null); setPotrdi(true); }} className="btn-primary w-full md:w-auto" disabled={stevilo === 0}>
         <Send className="w-5 h-5" />
-        Pošlji UPN vsem ({stevilo})
+        {selekcijaIme ? `Pošlji UPN — ${selekcijaIme}` : "Pošlji UPN vsem"} ({stevilo})
       </button>
 
       {potrdi && (
@@ -48,7 +51,8 @@ export default function PosljiUpnVsemButton({ stevilo, brezEmaila }: Props) {
                   </div>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-dc-100 mb-2">
-                  Poslano bo <strong>{stevilo}</strong> sporočil za odprta plačila (neplačana, zapadla, delno plačana).
+                  Poslano bo <strong>{stevilo}</strong> sporočil za odprta plačila (neplačana, zapadla, delno plačana)
+                  {selekcijaIme && <> — samo <strong>{selekcijaIme}</strong></>}.
                 </p>
                 {brezEmaila > 0 && (
                   <p className="text-sm text-amber-700 dark:text-amber-300 mb-2">

@@ -1,6 +1,6 @@
 import { getKlubId } from "@/lib/supabase/queries";
 import { zahtevaj } from "@/lib/auth/guard";
-import { getCachedPlacila, getCachedClaniForPlacila, getCachedTipiForPlacila, getCachedKlubInfo } from "@/lib/supabase/cache";
+import { getCachedPlacila, getCachedClaniForPlacila, getCachedTipiForPlacila, getCachedKlubInfo, getCachedSelekcijeOptions } from "@/lib/supabase/cache";
 import PageHeader from "@/components/PageHeader";
 import AddPlaciloModal from "@/components/AddPlaciloModal";
 import BulkPlacilaModal from "@/components/BulkPlacilaModal";
@@ -9,9 +9,20 @@ import PlacilaExportButton from "@/components/PlacilaExportButton";
 import PlacilaTable from "@/components/PlacilaTable";
 import { formatEUR } from "@/lib/mockData";
 import Link from "next/link";
-import { QrCode, CheckCircle2, XCircle, Wallet, AlertTriangle, FileUp } from "lucide-react";
+import { QrCode, CheckCircle2, XCircle, Wallet, AlertTriangle, FileUp, Users } from "lucide-react";
 
-export default async function PlacilaPage() {
+/** "za 1 člana / 3 člane / 5 članov" */
+function zaClanov(n: number): string {
+  const r = n % 100;
+  if (r === 1 || r === 2) return "člana";
+  if (r === 3 || r === 4) return "člane";
+  return "članov";
+}
+
+/** Vrednost ?selekcija= za člane brez selekcije. */
+const BREZ = "brez";
+
+export default async function PlacilaPage({ searchParams }: { searchParams: { selekcija?: string } }) {
   await zahtevaj((d) => d.placila);
   const klubId = await getKlubId();
 
@@ -19,21 +30,38 @@ export default async function PlacilaPage() {
     id: string; znesek: number; namen: string | null; sklic: string | null;
     datum_placila: string | null; datum_zapadlosti: string | null; status: string;
     upn_poslan_at: string | null;
-    clani: { ime: string; priimek: string; email: string | null } | null;
+    clani: { ime: string; priimek: string; email: string | null; selekcija_id: string | null } | null;
   };
-  type ClanRow = { id: string; ime: string; priimek: string; status: string; tip_clanarine_id: string | null };
+  type ClanRow = { id: string; ime: string; priimek: string; status: string; tip_clanarine_id: string | null; selekcija_id: string | null };
+  type SelekcijaRow = { id: string; ime: string };
   type TipRow  = { id: string; ime: string; cena: number };
   type KlubRow = { ime: string; iban: string | null; naslov: string | null; posta: string | null };
 
-  const [placilaRaw, claniRaw, tipiRaw, klubRaw] = await Promise.all([
+  const [placilaRaw, claniRaw, tipiRaw, klubRaw, selekcijeRaw] = await Promise.all([
     getCachedPlacila(klubId),
     getCachedClaniForPlacila(klubId),
     getCachedTipiForPlacila(klubId),
     getCachedKlubInfo(klubId),
+    getCachedSelekcijeOptions(klubId),
   ]);
 
-  const seznam = (placilaRaw ?? []) as unknown as PlaciloRow[];
-  const clani  = (claniRaw  ?? []) as unknown as ClanRow[];
+  const vsaPlacila = (placilaRaw ?? []) as unknown as PlaciloRow[];
+  const vsiClani   = (claniRaw  ?? []) as unknown as ClanRow[];
+  const selekcije  = (selekcijeRaw ?? []) as unknown as SelekcijaRow[];
+
+  // Izbrana selekcija iz URL-ja — neznan ID pomeni "vse", da stara povezava ne pokaže prazne strani.
+  const imaBrezSelekcije = vsiClani.some((c) => !c.selekcija_id);
+  const izbrana = searchParams.selekcija === BREZ
+    ? { id: BREZ, ime: "Brez selekcije" }
+    : selekcije.find((s) => s.id === searchParams.selekcija) ?? null;
+  const vIzboru = (selekcijaId: string | null | undefined) =>
+    !izbrana || (izbrana.id === BREZ ? !selekcijaId : selekcijaId === izbrana.id);
+
+  // Vse spodaj (KPI-ji, tabela, izvoz, množično ustvarjanje in pošiljanje) velja samo za izbrano selekcijo.
+  const seznam = vsaPlacila.filter((p) => vIzboru(p.clani?.selekcija_id));
+  const clani  = vsiClani.filter((c) => vIzboru(c.selekcija_id));
+  const steviloPlacil = (selekcijaId: string | null) =>
+    vsaPlacila.filter((p) => p.clani && (selekcijaId ? p.clani.selekcija_id === selekcijaId : !p.clani.selekcija_id)).length;
   const tipi   = (tipiRaw   ?? []) as unknown as TipRow[];
   const klub   = (klubRaw   ?? { ime: "", iban: null, naslov: null, posta: null }) as KlubRow;
   const hasIban = !!(klub.iban && klub.iban.trim());
@@ -60,11 +88,47 @@ export default async function PlacilaPage() {
               Bančni izpiski
             </Link>
             <PlacilaExportButton seznam={seznam} />
-            <BulkPlacilaModal clani={clani} tipi={tipi} hasIban={hasIban} />
+            <BulkPlacilaModal clani={clani} tipi={tipi} hasIban={hasIban} selekcijaId={izbrana?.id} selekcijaIme={izbrana?.ime} />
             <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} hasIban={hasIban} />
           </>
         }
       />
+
+      {selekcije.length > 0 && (
+        <div className="card p-4 mb-6">
+          <div className="flex items-center gap-2 mb-3 text-sm font-semibold text-navy-700 dark:text-dc-100">
+            <Users className="w-4 h-4" /> Selekcija
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/dashboard/placila" className={`badge ${!izbrana ? "badge-info" : "badge-muted"}`}>
+              Vse ({vsaPlacila.length})
+            </Link>
+            {selekcije.map((s) => (
+              <Link
+                key={s.id}
+                href={`/dashboard/placila?selekcija=${s.id}`}
+                className={`badge ${izbrana?.id === s.id ? "badge-info" : "badge-muted"}`}
+              >
+                {s.ime} ({steviloPlacil(s.id)})
+              </Link>
+            ))}
+            {imaBrezSelekcije && (
+              <Link
+                href={`/dashboard/placila?selekcija=${BREZ}`}
+                className={`badge ${izbrana?.id === BREZ ? "badge-info" : "badge-muted"}`}
+              >
+                Brez selekcije ({steviloPlacil(null)})
+              </Link>
+            )}
+          </div>
+          {izbrana && (
+            <p className="text-sm text-navy-500 dark:text-dc-200 mt-3">
+              Prikazana so samo plačila za <strong>{izbrana.ime}</strong>. Ustvarjanje članarin, pošiljanje UPN in izvoz
+              veljajo samo za to skupino.
+            </p>
+          )}
+        </div>
+      )}
 
       {!hasIban && (
         <div className="card p-5 mb-8 border-amber-200 bg-amber-50/70 dark:bg-amber-500/10 dark:border-amber-500/30">
@@ -132,12 +196,33 @@ export default async function PlacilaPage() {
                 {odprtaBrezEmaila > 0 && <> {odprtaBrezEmaila} članov nima e-pošte — njim QR kodo prenesite ročno.</>}
               </div>
             </div>
-            <PosljiUpnVsemButton stevilo={odprtaZEmailom.length} brezEmaila={odprtaBrezEmaila} />
+            <PosljiUpnVsemButton
+              stevilo={odprtaZEmailom.length}
+              brezEmaila={odprtaBrezEmaila}
+              selekcijaId={izbrana?.id}
+              selekcijaIme={izbrana?.ime}
+            />
           </div>
         </div>
       )}
 
-      {seznam.length === 0 ? (
+      {seznam.length === 0 && izbrana ? (
+        <div className="card p-12 text-center">
+          <div className="flex justify-center mb-4"><Wallet className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
+          <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50 mb-2">Za {izbrana.ime} še ni plačil</h2>
+          <p className="text-base text-navy-500 dark:text-dc-200 mb-6">
+            {clani.length > 0
+              ? `Ustvarite članarine za ${clani.length} ${zaClanov(clani.length)} te skupine.`
+              : "V tej skupini še ni članov."}
+          </p>
+          {clani.length > 0 && (
+            <div className="flex flex-col sm:flex-row justify-center gap-3">
+              <BulkPlacilaModal clani={clani} tipi={tipi} hasIban={hasIban} selekcijaId={izbrana.id} selekcijaIme={izbrana.ime} />
+              <AddPlaciloModal klubId={klubId} clani={clani} tipi={tipi} hasIban={hasIban} />
+            </div>
+          )}
+        </div>
+      ) : seznam.length === 0 ? (
         <div className="card p-12 text-center">
           <div className="flex justify-center mb-4"><Wallet className="w-12 h-12 text-slate-300 dark:text-slate-600" /></div>
           <h2 className="text-xl font-bold text-navy-900 dark:text-dc-50 mb-2">Še ni plačil</h2>

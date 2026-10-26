@@ -149,6 +149,15 @@ export interface MnozicnoPayload {
   samo_aktivni: boolean;
   /** Če je podan, prepiše ceno tipa članarine. */
   znesek: number | null;
+  /** Omeji na eno selekcijo; "brez" = člani brez selekcije, prazno = vsi. */
+  selekcija_id?: string | null;
+}
+
+/** Ali član spada v izbrano selekcijo? Prazen izbor pomeni vse člane. */
+function vSelekciji(clanSelekcija: string | null | undefined, izbor: string | null | undefined): boolean {
+  if (!izbor) return true;
+  if (izbor === "brez") return !clanSelekcija;
+  return clanSelekcija === izbor;
 }
 
 export async function ustvariPlacilaZaVse(input: MnozicnoPayload) {
@@ -165,18 +174,20 @@ export async function ustvariPlacilaZaVse(input: MnozicnoPayload) {
     id: string;
     status: string;
     tip_clanarine_id: string | null;
+    selekcija_id: string | null;
     tipi_clanarin: { cena: number } | null;
   };
 
   const { data: claniRaw, error: claniErr } = await supabase
     .from("clani")
-    .select("id, status, tip_clanarine_id, tipi_clanarin(cena)")
+    .select("id, status, tip_clanarine_id, selekcija_id, tipi_clanarin(cena)")
     .eq("klub_id", klubId);
   if (claniErr) return { napaka: claniErr.message };
 
   let clani = (claniRaw ?? []) as unknown as ClanRow[];
   if (input.samo_aktivni) clani = clani.filter((c) => c.status === "aktiven");
   if (input.tip_id !== "vsi") clani = clani.filter((c) => c.tip_clanarine_id === input.tip_id);
+  clani = clani.filter((c) => vSelekciji(c.selekcija_id, input.selekcija_id));
 
   // Idempotenca: člane, ki že imajo plačilo s tem namenom, preskočimo.
   const { data: obstojecaRaw, error: obstErr } = await supabase
@@ -288,8 +299,9 @@ export interface PosljiVsemRezultat {
 /**
  * Pošlje UPN nalog vsem članom z odprtimi plačili (neplačano / zapadlo / delno).
  * Plačila, za katera je bil UPN poslan že danes, preskoči.
+ * `selekcijaId` omeji pošiljanje na eno selekcijo ("brez" = člani brez selekcije).
  */
-export async function posljiUpnVsem(): Promise<PosljiVsemRezultat> {
+export async function posljiUpnVsem(selekcijaId?: string | null): Promise<PosljiVsemRezultat> {
   const prazen = { poslano: 0, brezEmaila: 0, zeDanes: 0, napake: [] as string[] };
   if (!isMailerConfigured()) return { ...prazen, napaka: "Pošiljanje e-pošte ni nastavljeno (SMTP)." };
 
@@ -298,14 +310,32 @@ export async function posljiUpnVsem(): Promise<PosljiVsemRezultat> {
 
   const [klub, { data: placilaRaw, error }] = await Promise.all([
     naloziKlub(supabase, klubId),
-    supabase.from("placila").select(SELECT_ZA_EMAIL).eq("klub_id", klubId).in("status", ODPRTI_STATUSI),
+    supabase
+      .from("placila")
+      .select(`${SELECT_ZA_EMAIL}, clan_id`)
+      .eq("klub_id", klubId)
+      .in("status", ODPRTI_STATUSI),
   ]);
   if (error) return { ...prazen, napaka: error.message };
   const klubNapaka = preveriKlubZaUpn(klub);
   if (klubNapaka) return { ...prazen, napaka: klubNapaka };
 
   const danes = danesIso();
-  const placila = ((placilaRaw ?? []) as unknown as PlaciloZaEmail[]);
+  let placila = ((placilaRaw ?? []) as unknown as (PlaciloZaEmail & { clan_id: string })[]);
+
+  if (selekcijaId) {
+    const { data: claniRaw, error: claniErr } = await supabase
+      .from("clani")
+      .select("id, selekcija_id")
+      .eq("klub_id", klubId);
+    if (claniErr) return { ...prazen, napaka: claniErr.message };
+    const vIzboru = new Set(
+      ((claniRaw ?? []) as { id: string; selekcija_id: string | null }[])
+        .filter((c) => vSelekciji(c.selekcija_id, selekcijaId))
+        .map((c) => c.id),
+    );
+    placila = placila.filter((p) => vIzboru.has(p.clan_id));
+  }
   const zaPoslati: PlaciloZaEmail[] = [];
   const rezultat: PosljiVsemRezultat = { ...prazen };
 
