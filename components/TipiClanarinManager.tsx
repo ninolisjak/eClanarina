@@ -41,6 +41,7 @@ const emptyForm = {
 
 const obdobjeLabel: Record<string, string> = {
   mesecno: "mesečno",
+  dvomesecno: "na 2 meseca",
   polletno: "polletno",
   letno: "letno",
 };
@@ -49,6 +50,8 @@ const MESECI = [
   "januarja", "februarja", "marca", "aprila", "maja", "junija",
   "julija", "avgusta", "septembra", "oktobra", "novembra", "decembra",
 ];
+
+const MESECI_KRATKO = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "avg", "sep", "okt", "nov", "dec"];
 
 function formatEUR(n: number) {
   return new Intl.NumberFormat("sl-SI", { style: "currency", currency: "EUR" }).format(n);
@@ -59,6 +62,13 @@ function opisUrnika(f: typeof emptyForm): string {
   const dan = `${f.dan_v_mesecu}.`;
   if (f.obdobje === "mesecno") return `vsakega ${dan} v mesecu`;
   if (f.obdobje === "letno") return `vsako leto ${dan} ${MESECI[f.mesec_v_letu - 1]}`;
+  if (f.obdobje === "dvomesecno") {
+    // Začetni mesec in vsak drugi za njim, urejeno po koledarju.
+    const meseci = Array.from({ length: 12 }, (_, i) => i + 1)
+      .filter((m) => (m - f.mesec_v_letu + 12) % 2 === 0)
+      .map((m) => MESECI_KRATKO[m - 1]);
+    return `vsaka 2 meseca, ${dan} v mesecu (${meseci.join(", ")})`;
+  }
   const drugi = ((f.mesec_v_letu + 5) % 12) + 1;
   return `dvakrat letno — ${dan} ${MESECI[f.mesec_v_letu - 1]} in ${dan} ${MESECI[drugi - 1]}`;
 }
@@ -131,7 +141,9 @@ export default function TipiClanarinManager({ klubId, tipi }: Props) {
       mesec_v_letu: form.mesec_v_letu,
       rok_dni: form.rok_dni,
       poslji_email: form.poslji_email,
-      meseci: form.meseci,
+      // Izbira mesecev je na voljo samo pri mesečni članarini; drugače bi
+      // ostanek prejšnje izbire tiho preskočil obračun.
+      meseci: form.obdobje === "mesecno" ? form.meseci : (VSI_MESECI as number[]),
     };
     const { napaka: error } = editing
       ? await urediTipClanarine(editing.id, payload)
@@ -265,6 +277,7 @@ export default function TipiClanarinManager({ klubId, tipi }: Props) {
               <label className="block text-base font-semibold mb-2">Obdobje *</label>
               <select className="input" value={form.obdobje} onChange={set("obdobje")}>
                 <option value="mesecno">Mesečno</option>
+                <option value="dvomesecno">Vsaka 2 meseca</option>
                 <option value="polletno">Polletno</option>
                 <option value="letno">Letno</option>
               </select>

@@ -40,7 +40,8 @@ with pricakovano (migracija, vrsta, objekt) as (
     ('migrate_superadmin_log.sql',     'tabela',   'superadmin_log'),
     ('migrate_onboarding_nudge_log.sql','tabela',  'onboarding_nudge_log'),
     ('migrate_klub_barve.sql',         'stolpec',  'klubi.barva_primary'),
-    ('migrate_vodic_viden.sql',        'stolpec',  'profili.vodic_viden')
+    ('migrate_vodic_viden.sql',        'stolpec',  'profili.vodic_viden'),
+    ('migrate_dvomesecno.sql',         'omejitev', 'tipi_clanarin_obdobje_check')
 ),
 stanje as (
   select
@@ -59,6 +60,13 @@ stanje as (
         select 1 from pg_proc pr
           join pg_namespace n on n.oid = pr.pronamespace
          where n.nspname = 'public' and pr.proname = p.objekt
+      )
+      -- Staro omejitev s tem imenom Postgres ustvari že iz schema.sql,
+      -- zato preverimo še, ali dovoli 'dvomesecno'.
+      when 'omejitev' then exists (
+        select 1 from pg_constraint co
+         where co.conname = p.objekt
+           and pg_get_constraintdef(co.oid) like '%dvomesecno%'
       )
     end as obstaja
   from pricakovano p

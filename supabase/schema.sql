@@ -44,7 +44,7 @@ create table if not exists tipi_clanarin (
   klub_id       uuid not null references klubi(id) on delete cascade,
   ime           text not null,
   cena          numeric(10,2) not null,
-  obdobje       text not null check (obdobje in ('mesecno', 'letno', 'polletno')),
+  obdobje       text not null check (obdobje in ('mesecno', 'dvomesecno', 'letno', 'polletno')),
   opis          text,
   created_at    timestamptz not null default now()
 );

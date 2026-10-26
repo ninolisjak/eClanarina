@@ -158,7 +158,7 @@ export default async function PortalPage() {
               <div className="text-navy-800 dark:text-dc-100">
                 {clan.tipi_clanarin.ime} — {formatEUR(clan.tipi_clanarin.cena)}
                 <span className="text-sm text-navy-400 dark:text-dc-300 ml-1">
-                  /{clan.tipi_clanarin.obdobje === "mesecno" ? "mes" : clan.tipi_clanarin.obdobje === "letno" ? "leto" : "polletje"}
+                  /{clan.tipi_clanarin.obdobje === "mesecno" ? "mes" : clan.tipi_clanarin.obdobje === "dvomesecno" ? "2 mes" : clan.tipi_clanarin.obdobje === "letno" ? "leto" : "polletje"}
                 </span>
               </div>
             </div>

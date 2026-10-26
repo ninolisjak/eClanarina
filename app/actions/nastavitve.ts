@@ -35,7 +35,7 @@ export interface TipPayload {
   samodejno?: boolean;
   /** Dan v mesecu (1–28), ko se članarina obračuna. */
   dan_v_mesecu?: number;
-  /** Mesec (1–12) za letne/polletne članarine; pri mesečnih se ne uporablja. */
+  /** Mesec (1–12) za letne/polletne članarine, pri dvomesečnih prvi mesec obračuna; pri mesečnih se ne uporablja. */
   mesec_v_letu?: number;
   /** Koliko dni po obračunu zapade plačilo. */
   rok_dni?: number;
@@ -45,7 +45,7 @@ export interface TipPayload {
   meseci?: number[];
 }
 
-const OBDOBJA = new Set(["mesecno", "polletno", "letno"]);
+const OBDOBJA = new Set(["mesecno", "dvomesecno", "polletno", "letno"]);
 
 /** Preveri in omeji vrednosti samodejnega obračunavanja na dovoljene meje. */
 function ocistiTip(p: TipPayload): { podatki: TipPayload; napaka?: string } {

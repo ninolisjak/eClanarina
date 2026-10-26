@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ocistiUpnBesedilo, UPN_MAX } from "./upn";
 import { posljiUpnNalog, type UpnKlubZaPosiljanje } from "./upn-posiljanje";
+import { danesLjubljana, oznakaObdobja, seObracunaDanes } from "./urnik-obracuna";
 
 /**
  * Samodejno obračunavanje ponavljajočih se članarin.
@@ -19,7 +20,7 @@ export interface TipZaObracun {
   klub_id: string;
   ime: string;
   cena: number;
-  obdobje: string; // mesecno | polletno | letno
+  obdobje: string; // mesecno | dvomesecno | polletno | letno
   dan_v_mesecu: number;
   mesec_v_letu: number;
   rok_dni: number;
@@ -64,45 +65,19 @@ export function seMesecObracuna(
   return meseci.includes(mesec);
 }
 
-/** Datum v Ljubljani (ne UTC) — cron teče ob 07:00 UTC, kar je lahko že naslednji dan drugod. */
-export function danesLjubljana(now: Date = new Date()): { leto: number; mesec: number; dan: number; iso: string } {
-  const deli = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Ljubljana",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now); // "2026-09-21"
-  const [leto, mesec, dan] = deli.split("-").map(Number);
-  return { leto, mesec, dan, iso: deli };
-}
-
-/** Oznaka obdobja za idempotenco: mesečno → 2026-09, polletno → 2026-H2, letno → 2026. */
-export function oznakaObdobja(obdobje: string, leto: number, mesec: number): string {
-  if (obdobje === "letno") return String(leto);
-  if (obdobje === "polletno") return `${leto}-H${mesec <= 6 ? 1 : 2}`;
-  return `${leto}-${String(mesec).padStart(2, "0")}`;
-}
-
-/** Ali se ta tip članarine obračuna na današnji dan? */
-export function seObracunaDanes(tip: TipZaObracun, leto: number, mesec: number, dan: number): boolean {
-  if (tip.dan_v_mesecu !== dan) return false;
-  if (tip.obdobje === "mesecno") return true;
-  if (tip.obdobje === "letno") return mesec === tip.mesec_v_letu;
-  if (tip.obdobje === "polletno") {
-    const drugi = ((tip.mesec_v_letu + 5) % 12) + 1; // +6 mesecev, ovito v 1–12
-    return mesec === tip.mesec_v_letu || mesec === drugi;
-  }
-  return false;
-}
-
 /** Besedilo namena plačila, skrajšano na dolžino, ki jo dovoli UPN standard. */
 export function namenZaObdobje(imeTipa: string, obdobje: string, leto: number, mesec: number): string {
+  const mm = (m: number) => String(m).padStart(2, "0");
   const pripona =
     obdobje === "letno"
       ? String(leto)
       : obdobje === "polletno"
         ? `${mesec <= 6 ? "1." : "2."} polletje ${leto}`
-        : `${String(mesec).padStart(2, "0")}/${leto}`;
+        : obdobje === "dvomesecno"
+          ? mesec === 12
+            ? `12/${leto}-01/${leto + 1}`
+            : `${mm(mesec)}-${mm(mesec + 1)}/${leto}`
+          : `${mm(mesec)}/${leto}`;
   return ocistiUpnBesedilo(`${imeTipa} ${pripona}`, UPN_MAX.namen);
 }
 

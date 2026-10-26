@@ -51,7 +51,7 @@ export interface Database {
           klub_id: string;
           ime: string;
           cena: number;
-          obdobje: "mesecno" | "letno" | "polletno";
+          obdobje: "mesecno" | "dvomesecno" | "letno" | "polletno";
           opis: string | null;
           /** Samodejno obračunavanje ponavljajoče se članarine. */
           samodejno: boolean;

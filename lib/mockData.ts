@@ -19,7 +19,7 @@ export interface MembershipType {
   id: string;
   ime: string;
   cena: number;
-  obdobje: "mesecno" | "letno" | "polletno";
+  obdobje: "mesecno" | "dvomesecno" | "letno" | "polletno";
   opis: string;
   steviloClanov: number;
 }
