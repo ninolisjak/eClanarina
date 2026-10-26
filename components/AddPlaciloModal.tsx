@@ -195,7 +195,7 @@ export default function AddPlaciloModal({ klubId, clani, tipi, hasIban = true }:
               placeholder="samodejno (SI00 …)"
             />
             <div className="text-sm text-navy-500 dark:text-dc-200 mt-1">
-              Pustite prazno — sistem dodeli sklic <span className="font-mono">SI00</span> s številko plačila.
+              Pustite prazno — sistem dodeli sklic <span className="font-mono">SI00 077-02-2026</span> (številka člana, mesec, leto).
               Lahko vnesete svojega, npr. <span className="font-mono">SI00 2026-15</span>.
             </div>
           </div>

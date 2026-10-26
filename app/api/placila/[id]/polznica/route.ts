@@ -39,11 +39,11 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 
   const { data: klubRaw } = await supabase
     .from("klubi")
-    .select("ime, iban, naslov, posta")
+    .select("ime, iban, naslov, posta, ddv_zavezanec")
     .eq("id", placilo.klub_id)
     .maybeSingle();
 
-  const klub = klubRaw as { ime: string; iban: string | null; naslov: string | null; posta: string | null } | null;
+  const klub = klubRaw as { ime: string; iban: string | null; naslov: string | null; posta: string | null; ddv_zavezanec: boolean | null } | null;
   if (!klub?.iban) {
     return NextResponse.json(
       { error: "IBAN kluba ni nastavljen, zato položnice ni mogoče ustvariti." },
@@ -67,6 +67,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       sklic: placilo.sklic,
       rokPlacila: placilo.datum_zapadlosti,
       nagovor: placilo.clani?.ime ?? null,
+      ddvZavezanec: klub.ddv_zavezanec ?? false,
     });
   } catch (err) {
     return NextResponse.json(

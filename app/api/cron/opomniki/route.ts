@@ -80,7 +80,7 @@ export async function GET(req: Request) {
 
     const { data: placila, error: plErr } = await supabase
       .from("placila")
-      .select("id, znesek, namen, sklic, datum_zapadlosti, clani(ime, priimek, email), klubi(ime, iban, naslov, posta)")
+      .select("id, znesek, namen, sklic, datum_zapadlosti, clani(ime, priimek, email), klubi(ime, iban, naslov, posta, ddv_zavezanec)")
       .eq("klub_id", nav.klub_id)
       .in("status", statusFilter)
       .not("datum_zapadlosti", "is", null)

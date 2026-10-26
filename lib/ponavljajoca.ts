@@ -126,11 +126,11 @@ export async function obracunajPonavljajoca(
   const klubIds = Array.from(new Set(tipi.map((t) => t.klub_id)));
   const { data: klubiRaw } = await supabase
     .from("klubi")
-    .select("id, ime, iban, naslov, posta")
+    .select("id, ime, iban, naslov, posta, ddv_zavezanec")
     .in("id", klubIds);
   const klubi = new Map<string, UpnKlubZaPosiljanje>(
-    ((klubiRaw ?? []) as { id: string; ime: string; iban: string | null; naslov: string | null; posta: string | null }[])
-      .map((k) => [k.id, { ime: k.ime, iban: k.iban, naslov: k.naslov, posta: k.posta }]),
+    ((klubiRaw ?? []) as { id: string; ime: string; iban: string | null; naslov: string | null; posta: string | null; ddv_zavezanec: boolean | null }[])
+      .map((k) => [k.id, { ime: k.ime, iban: k.iban, naslov: k.naslov, posta: k.posta, ddv_zavezanec: k.ddv_zavezanec }]),
   );
 
   for (const tip of tipi) {
@@ -177,7 +177,7 @@ export async function obracunajPonavljajoca(
         obdobje: obdobjeOznaka,
         znesek: Number(tip.cena),
         namen,
-        sklic: null, // sprožilec v bazi dodeli SI00 <stevilka>
+        sklic: null, // sprožilec v bazi dodeli SI00 <član>-<mesec>-<leto>
         datum_zapadlosti: rok,
         datum_placila: null,
         status: "neplacano",

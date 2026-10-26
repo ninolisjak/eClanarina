@@ -14,6 +14,7 @@ interface Klub {
   naslov: string | null;
   posta: string | null;
   davcna_stevilka: string | null;
+  ddv_zavezanec?: boolean | null;
   iban: string | null;
   banka: string | null;
   bic: string | null;
@@ -86,6 +87,8 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
       naslov: form.naslov || null,
       posta: form.posta || null,
       davcna_stevilka: form.davcna_stevilka || null,
+      // Pošljemo le ob spremembi, da shranjevanje deluje tudi pred migracijo stolpca.
+      ...(!!form.ddv_zavezanec !== !!klub.ddv_zavezanec ? { ddv_zavezanec: !!form.ddv_zavezanec } : {}),
       iban: ibanVnesen ? normalizirajIban(form.iban) : null,
       banka: form.banka || null,
       bic: form.bic ? form.bic.toUpperCase().replace(/\s+/g, "") : null,
@@ -124,6 +127,20 @@ export default function NastavitveForm({ klub }: { klub: Klub }) {
           <div>
             <label className="block text-base font-semibold mb-2">Davčna številka</label>
             <input className="input" value={form.davcna_stevilka ?? ""} onChange={set("davcna_stevilka")} placeholder="SI12345678" />
+            <label className="flex items-start gap-2 mt-3 text-sm cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={!!form.ddv_zavezanec}
+                onChange={(e) => setForm((f) => ({ ...f, ddv_zavezanec: e.target.checked }))}
+              />
+              <span>
+                Klub je zavezanec za DDV
+                <span className="block text-slate-500 dark:text-slate-400">
+                  Če ni označeno, položnica navede, da DDV ni obračunan po 94. členu ZDDV-1.
+                </span>
+              </span>
+            </label>
           </div>
           <div>
             <label className="block text-base font-semibold mb-2">Email kluba</label>

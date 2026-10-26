@@ -38,7 +38,12 @@ export interface UpnPdfPodatki extends UpnParams {
   nagovor?: string | null;
   /** Neobvezno besedilo dopisa nad nalogom. */
   sporocilo?: string | null;
+  /** Klub je zavezanec za DDV — sicer položnica navede, zakaj DDV ni obračunan. */
+  ddvZavezanec?: boolean | null;
 }
+
+export const OPOMBA_DDV =
+  "DDV ni obračunan na podlagi 1. odstavka 94. člena ZDDV-1 (nismo zavezanci za DDV).";
 
 function formatZnesek(z: number): string {
   return z.toLocaleString("sl-SI", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -197,6 +202,10 @@ export async function generirajUpnPdf(p: UpnPdfPodatki): Promise<Buffer> {
   // ---------------------------------------------------------------------
   // Črta za odrez
   // ---------------------------------------------------------------------
+  if (!p.ddvZavezanec) {
+    pisi(skrajsaj(OPOMBA_DDV, 8, vsebinaS), rob, NALOG_VRH - 16, 8, SIVA);
+  }
+
   pisi("odrežite in odnesite na banko ali pošto", STRAN_S / 2, NALOG_VRH - 8, 7.5, SIVA, "sredina");
   crta(10, NALOG_VRH - 5, STRAN_S - 10, 0.5);
 

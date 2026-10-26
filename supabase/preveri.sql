@@ -41,7 +41,10 @@ with pricakovano (migracija, vrsta, objekt) as (
     ('migrate_onboarding_nudge_log.sql','tabela',  'onboarding_nudge_log'),
     ('migrate_klub_barve.sql',         'stolpec',  'klubi.barva_primary'),
     ('migrate_vodic_viden.sql',        'stolpec',  'profili.vodic_viden'),
-    ('migrate_dvomesecno.sql',         'omejitev', 'tipi_clanarin_obdobje_check')
+    ('migrate_dvomesecno.sql',         'omejitev', 'tipi_clanarin_obdobje_check'),
+    ('migrate_sklic_clan_mesec.sql',   'stolpec',  'clani.stevilka'),
+    ('migrate_sklic_clan_mesec.sql',   'stolpec',  'klubi.ddv_zavezanec'),
+    ('migrate_sklic_clan_mesec.sql',   'funkcija', 'clani_privzeta_stevilka')
 ),
 stanje as (
   select

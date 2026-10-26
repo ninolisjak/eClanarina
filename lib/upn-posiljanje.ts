@@ -24,6 +24,7 @@ export interface UpnKlubZaPosiljanje {
   iban: string | null;
   naslov: string | null;
   posta: string | null;
+  ddv_zavezanec?: boolean | null;
 }
 
 export type UpnPosiljkaRezultat =
@@ -101,6 +102,7 @@ export async function posljiUpnNalog(
         rokPlacila: p.datum_zapadlosti,
         nagovor: p.clani?.ime ?? null,
         sporocilo: uvod ?? null,
+        ddvZavezanec: klub.ddv_zavezanec ?? false,
       });
       priponke.push({ filename: imeDatotekePolznice(namen), content: pdf });
     } catch {

@@ -211,7 +211,7 @@ export async function ustvariPlacilaZaVse(input: MnozicnoPayload) {
       clan_id: c.id,
       znesek: Math.round(znesek * 100) / 100,
       namen,
-      sklic: null, // trigger v bazi nastavi SI00 <stevilka>
+      sklic: null, // trigger v bazi nastavi SI00 <član>-<mesec>-<leto>
       datum_zapadlosti: input.datum_zapadlosti || null,
       datum_placila: null,
       status: "neplacano",
@@ -249,7 +249,7 @@ const SELECT_ZA_EMAIL = `${UPN_PLACILO_SELECT}, status, upn_poslan_at`;
 async function naloziKlub(supabase: Awaited<ReturnType<typeof createClient>>, klubId: string) {
   const { data } = await supabase
     .from("klubi")
-    .select("ime, iban, naslov, posta")
+    .select("ime, iban, naslov, posta, ddv_zavezanec")
     .eq("id", klubId)
     .maybeSingle();
   return (data ?? null) as KlubZaEmail | null;

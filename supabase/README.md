@@ -28,6 +28,7 @@ Ničesar ne spreminja.
 | 16 | `migrate_klub_barve.sql` | `klubi.barva_primary`, `klubi.barva_secondary` | barve kluba |
 | 17 | `migrate_vodic_viden.sql` | `profili.vodic_viden` | vodič po aplikaciji |
 | 18 | `migrate_dvomesecno.sql` | `tipi_clanarin.obdobje` dovoli `dvomesecno` | shranjevanje dvomesečne članarine |
+| 19 | `migrate_sklic_clan_mesec.sql` | `clani.stevilka`, sklic `SI00 077-02-2026` (član-mesec-leto), `klubi.ddv_zavezanec` | pošiljanje UPN, položnica, samodejne članarine |
 
 ## Na kaj paziti
 
@@ -43,7 +44,7 @@ obvezno poženi še `migrate_portal_clani.sql`, `migrate_vloge.sql` in
 `placila_all`, `selekcije_all` in `tipi_all`, ki dovolijo vse vsakomur v klubu,
 in te se v Postgresu z omejitvami po vlogah **seštejejo**, ne prepišejo.
 
-**Nova namestitev** = vseh 18 korakov po vrsti. Korak 3 na prazni bazi ne
+**Nova namestitev** = vseh 19 korakov po vrsti. Korak 3 na prazni bazi ne
 naredi nič, ker `sekcije` ne obstajajo — pusti ga v seznamu, da je vrstni red
 enak za vse baze.
 
